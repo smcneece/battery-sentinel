@@ -670,6 +670,12 @@
             "battery_type": "Rechargeable"
         },
         {
+            "manufacturer": "_TZE200_jxyhl4eq",
+            "model": "TS0601",
+            "battery_type": "AAA",
+            "battery_quantity": 2
+        },
+        {
             "manufacturer": "_TZE200_kb5noeto",
             "model": "TS0601",
             "battery_type": "AAA",
@@ -748,6 +754,12 @@
             "model": "TS0601",
             "battery_type": "AA",
             "battery_quantity": 3
+        },
+        {
+            "manufacturer": "_TZE200_tyffvoij",
+            "model": "TS0601",
+            "battery_type": "AAA",
+            "battery_quantity": 2
         },
         {
             "manufacturer": "_TZE200_uebojraa",
@@ -2806,6 +2818,12 @@
             "manufacturer": "Danfoss",
             "model": "Ally thermostat (014G2461)",
             "battery_type": "AA",
+            "battery_quantity": 2
+        },
+        {
+            "manufacturer": "Danfoss",
+            "model": "Danfoss Icon2 RT",
+            "battery_type": "AAA",
             "battery_quantity": 2
         },
         {
@@ -5466,6 +5484,12 @@
         },
         {
             "manufacturer": "HOBEIAN",
+            "model": "Smart knob",
+            "model_id": "ZG-101ZD",
+            "battery_type": "CR2450"
+        },
+        {
+            "manufacturer": "HOBEIAN",
             "model": "Soil moisture sensor",
             "model_id": "ZG-303Z",
             "hw_version": "0122052017",
@@ -7378,6 +7402,12 @@
         },
         {
             "manufacturer": "NEO",
+            "model": "Door Sensor",
+            "model_id": "1122",
+            "battery_type": "CR123A"
+        },
+        {
+            "manufacturer": "NEO",
             "model": "NAS-AB02B2",
             "model_id": "_TZE200_t1blo2bj",
             "battery_type": "CR123A",
@@ -7407,6 +7437,13 @@
             "model": "Outdoor solar alarm",
             "model_id": "NAS-AB06B2",
             "battery_type": "Solar"
+        },
+        {
+            "manufacturer": "NEO",
+            "model": "PIR Sensor",
+            "model_id": "1123",
+            "battery_type": "CR123A",
+            "battery_quantity": 2
         },
         {
             "manufacturer": "Neo",
@@ -7556,6 +7593,12 @@
             "model": "NQ-9121",
             "battery_type": "AA",
             "battery_quantity": 2
+        },
+        {
+            "manufacturer": "Nous",
+            "model": "Carbon monoxide alarm",
+            "model_id": "E12",
+            "battery_type": "CR123A"
         },
         {
             "manufacturer": "Nous",
@@ -9055,6 +9098,12 @@
         },
         {
             "manufacturer": "Shelly",
+            "model": "Shelly BLU Motion ZB",
+            "model_id": "SBMO-103Z",
+            "battery_type": "CR2477"
+        },
+        {
+            "manufacturer": "Shelly",
             "model": "Shelly BLU TRV",
             "model_id": "SBTR-001AEU",
             "battery_type": "AA",
@@ -10222,6 +10271,12 @@
             "manufacturer": "switchbot",
             "model": "WoIOSensorTH",
             "battery_type": "AAA",
+            "battery_quantity": 2
+        },
+        {
+            "manufacturer": "switchbot",
+            "model": "WoKeypadTouch",
+            "battery_type": "CR123A",
             "battery_quantity": 2
         },
         {
