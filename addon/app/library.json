@@ -881,6 +881,12 @@
             "battery_quantity": 2
         },
         {
+            "manufacturer": "A89G12C",
+            "model": "Arteco",
+            "battery_type": "AAA",
+            "battery_quantity": 2
+        },
+        {
             "manufacturer": "Abode",
             "model": "Bridge",
             "hw_version": "1.0",
@@ -5456,6 +5462,12 @@
         },
         {
             "manufacturer": "HOBEIAN",
+            "model": "Luminance motion sensor",
+            "model_id": "ZG-204ZL",
+            "battery_type": "CR2450"
+        },
+        {
+            "manufacturer": "HOBEIAN",
             "model": "Millimeter wave motion detection",
             "model_id": "ZG-204ZV",
             "hw_version": "1",
@@ -6670,6 +6682,18 @@
             "model": "HG06336",
             "battery_type": "AAA",
             "battery_quantity": 2
+        },
+        {
+            "manufacturer": "Lidl",
+            "model": "Livarno Lux switch and dimming light remote control",
+            "model_id": "FB20-002",
+            "battery_type": "CR2450"
+        },
+        {
+            "manufacturer": "Lidl",
+            "model": "Livarno Lux switch and dimming light remote control",
+            "model_id": "FB21-001",
+            "battery_type": "CR2450"
         },
         {
             "manufacturer": "Lidl",
@@ -9909,6 +9933,12 @@
             "battery_quantity": 4
         },
         {
+            "manufacturer": "SONOFF",
+            "model": "SWV-ZFE",
+            "battery_type": "AA",
+            "battery_quantity": 4
+        },
+        {
             "manufacturer": "Sonoff",
             "model": "Temperature and humidity sensor",
             "model_id": "SNZB-02",
@@ -9921,6 +9951,12 @@
             "model_id": "SNZB-02B",
             "battery_type": "AAA",
             "battery_quantity": 2
+        },
+        {
+            "manufacturer": "SONOFF",
+            "model": "Temperature and humidity sensor",
+            "model_id": "SNZB-02M",
+            "battery_type": "CR2477"
         },
         {
             "manufacturer": "SONOFF",
@@ -10693,6 +10729,12 @@
         {
             "manufacturer": "Third Reality, Inc",
             "model": "3RSS009Z",
+            "battery_type": "AAA",
+            "battery_quantity": 2
+        },
+        {
+            "manufacturer": "Third Reality, Inc",
+            "model": "3RTHS0224Z",
             "battery_type": "AAA",
             "battery_quantity": 2
         },
@@ -12391,6 +12433,18 @@
         },
         {
             "manufacturer": "Ubiquiti",
+            "model": "USL Entry",
+            "model_id": "USL-Entry-EU",
+            "battery_type": "CR123A"
+        },
+        {
+            "manufacturer": "Ubiquiti",
+            "model": "USL Environmental",
+            "model_id": "USL-Environmental-EU",
+            "battery_type": "CR123A"
+        },
+        {
+            "manufacturer": "Ubiquiti",
             "model": "USL Environmental",
             "model_id": "USL-Environmental-US",
             "battery_type": "CR123A"
@@ -12725,6 +12779,13 @@
         {
             "manufacturer": "Withings",
             "model": "Thermo",
+            "battery_type": "AAA",
+            "battery_quantity": 2
+        },
+        {
+            "manufacturer": "WMUN",
+            "model": "Universal smart IR remote control on batteries",
+            "model_id": "ZS05",
             "battery_type": "AAA",
             "battery_quantity": 2
         },
