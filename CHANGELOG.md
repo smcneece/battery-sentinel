@@ -2,6 +2,9 @@
 
 For full release notes and details on each version, see the [GitHub Releases page](https://github.com/smcneece/battery-sentinel/releases).
 
+## 2026.12.1
+- German (Deutsch) translation contributed by mike-cernak (@mike-cernak) in #46
+
 ## 2026.11.1
 - New: Startup grace period setting (Settings > Notifications, default 10 minutes); after the add-on starts or Home Assistant restarts, unavailable, Z-Wave dead node, and Zigbee offline alerts are held so integrations have time to finish loading; devices that come back during the grace period never alert, so there are no matching "back online" alerts either; devices still offline once the grace period ends alert normally after the usual alert delay; set to 0 to turn it off
 - HA restarts are now detected even though the add-on keeps running through them: Battery Sentinel checks every 30 seconds whether HA is reachable and starts the grace period once HA is back up
