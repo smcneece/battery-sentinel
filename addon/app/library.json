@@ -416,8 +416,7 @@
             "manufacturer": "_TZ3000_rr1cqjwu",
             "model": "TS0207_water_leak_detector",
             "model_id": "TS0207",
-            "hw_version": "0122052017",
-            "battery_type": "CR2032"
+            "battery_type": "MANUAL"
         },
         {
             "manufacturer": "_TZ3000_rsqqkdxv",
@@ -465,8 +464,7 @@
         {
             "manufacturer": "_TZ3000_ww9i3e0y",
             "model": "TS0207",
-            "battery_type": "AA",
-            "battery_quantity": 2
+            "battery_type": "MANUAL"
         },
         {
             "manufacturer": "_TZ3000_xr3htd96",
@@ -1769,6 +1767,13 @@
             "manufacturer": "Aqara",
             "model": "Radiator Thermostat E1",
             "model_id": "SRTS-A01",
+            "battery_type": "AA",
+            "battery_quantity": 2
+        },
+        {
+            "manufacturer": "Aqara",
+            "model": "Radiator thermostat W600",
+            "model_id": "WT-A03E",
             "battery_type": "AA",
             "battery_quantity": 2
         },
@@ -4527,6 +4532,12 @@
         },
         {
             "manufacturer": "eWeLink",
+            "model": "Wireless button",
+            "model_id": "CK-TLSR8656-SS5-01(7000)",
+            "battery_type": "CR2032"
+        },
+        {
+            "manufacturer": "eWeLink",
             "model": "Zigbee water sensor",
             "model_id": "SNZB-05",
             "battery_type": "AAA"
@@ -5510,6 +5521,13 @@
         },
         {
             "manufacturer": "HOBEIAN",
+            "model": "Star Ring 4 Gang Scene Switch",
+            "model_id": "ZG-101ZS",
+            "battery_type": "CR2032",
+            "battery_quantity": 2
+        },
+        {
+            "manufacturer": "HOBEIAN",
             "model": "Temperature & humidity sensor",
             "model_id": "ZG-227Z",
             "battery_type": "MANUAL"
@@ -6256,6 +6274,11 @@
         {
             "manufacturer": "IKEA of Sweden",
             "model": "RODRET Dimmer",
+            "battery_type": "AAA"
+        },
+        {
+            "manufacturer": "IKEA of Sweden",
+            "model": "RODRET wireless dimmer",
             "battery_type": "AAA"
         },
         {
@@ -7545,6 +7568,12 @@
         },
         {
             "manufacturer": "Netatmo",
+            "model": "Tag",
+            "battery_type": "AAA",
+            "battery_quantity": 2
+        },
+        {
+            "manufacturer": "Netatmo",
             "model": "VELUX Sensor",
             "battery_type": "AA",
             "battery_quantity": 3
@@ -7623,6 +7652,12 @@
             "model": "Carbon monoxide alarm",
             "model_id": "E12",
             "battery_type": "CR123A"
+        },
+        {
+            "manufacturer": "Nous",
+            "model": "Door/Window sensor",
+            "model_id": "E3",
+            "battery_type": "CR2"
         },
         {
             "manufacturer": "Nous",
@@ -9207,6 +9242,13 @@
             "battery_type": "CR2032"
         },
         {
+            "manufacturer": "Shenzhen Forever Young Technology",
+            "model": "Temperature and humidity sensor",
+            "model_id": "UZ-05T",
+            "battery_type": "AAA",
+            "battery_quantity": 2
+        },
+        {
             "manufacturer": "Shenzhen Heiman Technology Co., Ltd.",
             "model": "HS1HT-Z",
             "battery_type": "CR2450"
@@ -10340,6 +10382,12 @@
         },
         {
             "manufacturer": "switchbot",
+            "model": "WoSensorTH",
+            "battery_type": "AAA",
+            "battery_quantity": 2
+        },
+        {
+            "manufacturer": "switchbot",
             "model": "WoTHP",
             "battery_type": "AAA",
             "battery_quantity": 2
@@ -10974,6 +11022,12 @@
             "model": "(dagu44fhznig1omo)",
             "battery_type": "AAA",
             "battery_quantity": 2
+        },
+        {
+            "manufacturer": "Tuya",
+            "model": "2 in 1 dimming remote control and scene control",
+            "model_id": "YSR-MINI-Z",
+            "battery_type": "LR23A"
         },
         {
             "manufacturer": "Tuya",
@@ -12122,6 +12176,12 @@
         },
         {
             "manufacturer": "Tuya",
+            "model": "Vibration sensor",
+            "model_id": "ZG-103Z",
+            "battery_type": "CR2450"
+        },
+        {
+            "manufacturer": "Tuya",
             "model": "Vibration sensor (TS0210)",
             "battery_type": "AAA",
             "battery_quantity": 2
@@ -12136,21 +12196,12 @@
             "manufacturer": "Tuya",
             "model": "Water leak detector",
             "model_id": "TS0207_water_leak_detector",
-            "hw_version": "0",
-            "battery_type": "CR2032"
-        },
-        {
-            "manufacturer": "Tuya",
-            "model": "Water leak detector",
-            "model_id": "TS0207_water_leak_detector",
-            "hw_version": "1",
-            "battery_type": "AAA",
-            "battery_quantity": 2
+            "battery_type": "MANUAL"
         },
         {
             "manufacturer": "TuYa",
             "model": "Water leak detector (TS0207_water_leak_detector)",
-            "battery_type": "CR2032"
+            "battery_type": "MANUAL"
         },
         {
             "manufacturer": "Tuya",
@@ -12338,7 +12389,7 @@
         {
             "manufacturer": "TuYa",
             "model": "Zigbee water leak sensor (TS0207_water_leak_detector_2)",
-            "battery_type": "CR2032"
+            "battery_type": "MANUAL"
         },
         {
             "manufacturer": "Tuya",
