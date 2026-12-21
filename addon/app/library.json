@@ -1772,6 +1772,13 @@
         },
         {
             "manufacturer": "Aqara",
+            "model": "Radiator Thermostat W600",
+            "model_id": "18437",
+            "battery_type": "AA",
+            "battery_quantity": 2
+        },
+        {
+            "manufacturer": "Aqara",
             "model": "Radiator thermostat W600",
             "model_id": "WT-A03E",
             "battery_type": "AA",
@@ -2922,7 +2929,6 @@
             "manufacturer": "Develco",
             "model": "Keypad",
             "model_id": "KEYZB-110",
-            "hw_version": "2.0.1",
             "battery_type": "AA",
             "battery_quantity": 4
         },
@@ -3241,6 +3247,11 @@
         },
         {
             "manufacturer": "Ecowitt",
+            "model": "wh40",
+            "battery_type": "AA"
+        },
+        {
+            "manufacturer": "Ecowitt",
             "model": "WH51",
             "battery_type": "AA"
         },
@@ -3248,6 +3259,12 @@
             "manufacturer": "Ecowitt",
             "model": "wh52",
             "battery_type": "AA"
+        },
+        {
+            "manufacturer": "Ecowitt",
+            "model": "wh57",
+            "battery_type": "AA",
+            "battery_quantity": 2
         },
         {
             "manufacturer": "Ecowitt",
@@ -3260,6 +3277,11 @@
             "model": "Wind & Rain",
             "battery_type": "AA",
             "battery_quantity": 2
+        },
+        {
+            "manufacturer": "Ecowitt",
+            "model": "wn38",
+            "battery_type": "AA"
         },
         {
             "manufacturer": "Ecowitt",
@@ -4247,6 +4269,18 @@
         {
             "manufacturer": "Eufy",
             "model": "RoboVac G10 Hybrid",
+            "battery_type": "Rechargeable"
+        },
+        {
+            "manufacturer": "Eufy",
+            "model": "Video Doorbell E340",
+            "model_id": "T8214",
+            "battery_type": "Rechargeable"
+        },
+        {
+            "manufacturer": "Eufy",
+            "model": "Video Doorbell E340",
+            "model_id": "T8214",
             "battery_type": "Rechargeable"
         },
         {
@@ -8297,6 +8331,13 @@
             "battery_quantity": 2
         },
         {
+            "manufacturer": "Phytronic Moisture",
+            "model": "Soil moisture sensor with configurable measurement interval",
+            "model_id": "SoilSensor-01",
+            "battery_type": "AA",
+            "battery_quantity": 2
+        },
+        {
             "manufacturer": "PitPat",
             "model": "GPS Tracker",
             "model_id": "6",
@@ -9292,7 +9333,7 @@
         {
             "manufacturer": "Shenzhen Neo Electronics Co., Ltd.",
             "model": "NAS-PD03Z",
-            "battery_type": "CR132A"
+            "battery_type": "CR123A"
         },
         {
             "manufacturer": "Shenzhen Neo Electronics Co., Ltd.",
@@ -10196,6 +10237,11 @@
             "battery_quantity": 2
         },
         {
+            "manufacturer": "Sunricher",
+            "model": "ZG2833K4_EU06",
+            "battery_type": "CR2450"
+        },
+        {
             "manufacturer": "Sure Petcare",
             "model": "Cat flap",
             "battery_type": "AA",
@@ -10485,6 +10531,13 @@
             "manufacturer": "tado\u00b0 GmbH",
             "model": "Smart Thermostat X",
             "model_id": "RU04",
+            "battery_type": "AAA",
+            "battery_quantity": 3
+        },
+        {
+            "manufacturer": "tado\u00b0 GmbH",
+            "model": "Wireless Temperature Sensor X",
+            "model_id": "6",
             "battery_type": "AAA",
             "battery_quantity": 3
         },
@@ -13312,6 +13365,12 @@
         {
             "manufacturer": "Xiaomi",
             "model": "Mi Scale V1",
+            "battery_type": "CR2032"
+        },
+        {
+            "manufacturer": "Xiaomi",
+            "model": "Mi temperature and humidity sensor",
+            "model_id": "WSDCGQ01LM",
             "battery_type": "CR2032"
         },
         {
