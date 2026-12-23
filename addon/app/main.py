@@ -18,13 +18,13 @@ import notifications
 import storage
 import zwave_monitor
 import zigbee_monitor
-from device_utils import count_noun, device_is_low, level_str, format_line
+from device_utils import count_noun, device_is_low, level_str, numeric_level, percent_str, format_line
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 logging.getLogger("aiohttp.access").setLevel(logging.WARNING)
 _LOGGER = logging.getLogger(__name__)
 
-VERSION = "2026.12.1"
+VERSION = "2026.12.2"
 
 _cache: list = []
 _startup_logged = False
@@ -91,7 +91,8 @@ async def do_refresh():
 
     # Deduplicate battery sensors that share a physical device.
     # Some devices expose both a numeric percentage sensor and a binary low/ok sensor.
-    # We prefer the numeric one -- it has more information. We also collapse redundant
+    # We keep the numeric one but carry the binary's low state over to it, since a device can
+    # report itself low while its percentage still looks fine. We also collapse redundant
     # binary "soon" variants when a "now" variant exists on the same device, but leave
     # multi-battery hubs (e.g. Ambient Weather) alone since each binary may be a different battery.
     by_device = {}
@@ -107,6 +108,9 @@ async def do_refresh():
         binary  = [e for e in entities if e["entity_id"].startswith("binary_sensor.")]
         if numeric:
             skip_eids.update(e["entity_id"] for e in binary)
+            now_binary = [e for e in binary if "now" in e["name"].lower()]
+            if any(e["state"] == "on" for e in now_binary or binary):
+                min(numeric, key=numeric_level)["binary_low"] = True
         elif len(binary) > 1:
             if any("now" in e["name"].lower() for e in binary):
                 skip_eids.update(e["entity_id"] for e in binary if "soon" in e["name"].lower())
@@ -178,10 +182,15 @@ async def do_refresh():
 
         if is_low and not device.get("alert_sent") and not is_muted and not in_cooldown:
             _LOGGER.info("Alert: %s is low (%s), sending notifications", device["name"], level_str(device))
+            if device.get("binary_low"):
+                message = f"{device['name']} is reporting a low battery (level: {percent_str(device)})."
+            elif device["entity_id"].startswith("binary_sensor."):
+                message = f"{device['name']} battery is low ({level_str(device)})."
+            else:
+                message = f"{device['name']} battery is low ({level_str(device)}). Threshold: {device.get('alert_threshold', 15)}%"
             await notifications.fire_low_battery_email(
                 "Battery Sentinel Plus: Low battery",
-                f"{device['name']} battery is low ({level_str(device)})."
-                + ("" if device["entity_id"].startswith("binary_sensor.") else f" Threshold: {device.get('alert_threshold', 15)}%"),
+                message,
                 settings,
                 device,
             )
@@ -204,7 +213,7 @@ async def do_refresh():
                 _LOGGER.info("Script trigger: %s → %s for %s", script, level_str(device), device["name"])
                 await notifications.fire_script(script, {
                     "device_name":   device.get("name", ""),
-                    "battery_level": level_str(device),
+                    "battery_level": percent_str(device),
                     "battery_type":  device.get("battery_type", ""),
                     "area":          device.get("area", ""),
                     "entity_id":     device["entity_id"],

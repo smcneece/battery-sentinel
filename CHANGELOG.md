@@ -2,6 +2,10 @@
 
 For full release notes and details on each version, see the [GitHub Releases page](https://github.com/smcneece/battery-sentinel/releases).
 
+## 2026.12.2
+- Fixed: devices that report both a percentage and a Low/OK battery sensor now count as low when the Low/OK sensor says low, even if the percentage is above the alert threshold; previously the Low/OK sensor was dropped as a duplicate and its state ignored, so a device could report a low battery without ever alerting (#49)
+- French (Français) translation contributed by Niko (@nturbin) in #48
+
 ## 2026.12.1
 - German (Deutsch) translation contributed by mike-cernak (@mike-cernak) in #46
 

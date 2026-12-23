@@ -1064,6 +1064,7 @@ function updateZigbeeTabVisibility() {
 function sortKey(d, col) {
   if (col === "name")  return d.name.toLowerCase();
   if (col === "area")  return (d.area || "zzz").toLowerCase();
+  if (d.binary_low) return 0;
   if (d.state === "unavailable" || d.state === "unknown") return 999;
   if (d.entity_id.startsWith("binary_sensor.")) return d.state === "on" ? 0 : 100;
   const n = parseFloat(d.state);
@@ -1071,9 +1072,10 @@ function sortKey(d, col) {
 }
 
 function levelCell(d) {
+  const lowTag = d.binary_low ? ` <span style="color:var(--bs-crit);font-size:.8rem">${t('device.level.low')}</span>` : '';
   if (d.state === "unavailable" || d.state === "unknown") {
     return `<span class="pct muted">${t('device.level.na')}</span>
-            <span class="bar-wrap"><span class="bar" style="width:0%;background:var(--bs-text-dim)"></span></span>`;
+            <span class="bar-wrap"><span class="bar" style="width:0%;background:var(--bs-text-dim)"></span></span>${lowTag}`;
   }
   if (d.entity_id.startsWith("binary_sensor.")) {
     const low = d.state === "on";
@@ -1083,10 +1085,10 @@ function levelCell(d) {
   const pct = parseFloat(d.state);
   const _red = _settings.color_threshold_red ?? 10;
   const _yel = _settings.color_threshold_yellow ?? 25;
-  const cls = pct < _red ? "critical" : pct < _yel ? "warning" : "ok";
-  const col = pct < _red ? "var(--bs-crit)" : pct < _yel ? "var(--bs-warn)" : "var(--bs-ok)";
+  const cls = d.binary_low || pct < _red ? "critical" : pct < _yel ? "warning" : "ok";
+  const col = d.binary_low || pct < _red ? "var(--bs-crit)" : pct < _yel ? "var(--bs-warn)" : "var(--bs-ok)";
   return `<span class="pct ${cls}">${Math.round(pct)}%</span>
-          <span class="bar-wrap"><span class="bar" style="width:${Math.min(pct,100)}%;background:${col}"></span></span>`;
+          <span class="bar-wrap"><span class="bar" style="width:${Math.min(pct,100)}%;background:${col}"></span></span>${lowTag}`;
 }
 
 // ── Devices table ─────────────────────────────────────────────────────

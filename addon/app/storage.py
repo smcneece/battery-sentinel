@@ -177,6 +177,7 @@ def merge_entities(live_entities: list) -> tuple[list, list]:
         result.append({
             **devices[eid],
             "state":        entity["state"],
+            "binary_low":   entity.get("binary_low", False),
             "area":         entity.get("area", ""),
             "device_id":    entity.get("device_id", ""),
             "manufacturer": entity.get("manufacturer", ""),
@@ -443,6 +444,8 @@ def set_last_report_date(date_str: str):
 
 
 def _sort_key(d):
+    if d.get("binary_low"):
+        return 0
     if d["entity_id"].startswith("binary_sensor."):
         return 0 if d["state"] == "on" else 100
     try:

@@ -5,11 +5,15 @@ without creating circular dependencies."""
 
 def device_is_low(device: dict) -> bool:
     """Return True if the device is currently below its alert threshold.
-    Unavailable/unknown states are never treated as low -- they have their own alert path."""
-    if device["state"] in ("unavailable", "unknown"):
-        return False
+    Unavailable/unknown states are not treated as low (they have their own alert path)
+    unless the device's separate Low/OK sensor reports low."""
     threshold = device.get("alert_threshold", 15)
     if threshold == -1:  # -1 means "Ignore" -- alerts disabled for this device
+        return False
+    # The device's own Low/OK sensor says low, whatever its percentage claims
+    if device.get("binary_low"):
+        return True
+    if device["state"] in ("unavailable", "unknown"):
         return False
     # Binary sensors (e.g. simple low/OK sensors) report "on" when low
     if device["entity_id"].startswith("binary_sensor."):
@@ -20,8 +24,21 @@ def device_is_low(device: dict) -> bool:
         return False
 
 
+def numeric_level(device: dict) -> float:
+    """Battery percentage as a float; non-numeric states sort last."""
+    try:
+        return float(device["state"])
+    except (ValueError, TypeError):
+        return float("inf")
+
+
 def level_str(device: dict) -> str:
     """Human-readable battery level string for notifications and reports."""
+    return f"{percent_str(device)} (Low)" if device.get("binary_low") else percent_str(device)
+
+
+def percent_str(device: dict) -> str:
+    """Level from the device's main battery sensor only, without the (Low) marker."""
     if device["state"] in ("unavailable", "unknown"):
         return "Unavailable"
     if device["entity_id"].startswith("binary_sensor."):
@@ -34,6 +51,8 @@ def level_str(device: dict) -> str:
 
 def level_color(device: dict, red: int = 10, yellow: int = 25) -> str:
     """CSS colour for the battery level -- used in HTML email templates."""
+    if device.get("binary_low"):
+        return "#cc3333"
     if device["entity_id"].startswith("binary_sensor."):
         return "#cc3333" if device["state"] == "on" else "#4c4"
     try:
@@ -47,6 +66,8 @@ def level_color(device: dict, red: int = 10, yellow: int = 25) -> str:
 
 def report_sort_key(device: dict) -> float:
     """Sort key that puts lowest batteries first, binary-low next, then OK, then unavailable."""
+    if device.get("binary_low"):
+        return 0
     if device["state"] in ("unavailable", "unknown"):
         return 102  # bottom of list
     if device["entity_id"].startswith("binary_sensor."):
