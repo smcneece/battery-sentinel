@@ -18,8 +18,9 @@ from urllib.parse import quote
 import aiohttp
 
 from ha_config import HA_API_URL, _HA_WS_URL, _headers
-from device_utils import device_is_low, level_str, report_sort_key, format_line, md_link, count_noun
+from device_utils import device_is_low, level_str, report_sort_key, format_line, md_link
 from email_html import build_unavailable_html, build_recovery_html, build_report_html
+from i18n import tr, tr_count
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -73,11 +74,11 @@ async def update_low_battery_notification(devices: list, settings: dict, panel: 
     link = device_link_builder(panel)
     lines = [format_line(d, include_type, link(d)) for d in low]
     if link(low[0]):
-        lines.append("\n*Select a device to open it in Battery Sentinel Plus, where you can mute it.*")
+        lines.append(f"\n*{tr('notify.low.footer_link')}*")
     else:
-        lines.append("\n*To mute a device, open it in Battery Sentinel Plus.*")
+        lines.append(f"\n*{tr('notify.low.footer')}*")
     await _fire_persistent(
-        "Battery Sentinel Plus: Low Battery" if len(low) == 1 else "Battery Sentinel Plus: Low Batteries",
+        f"Battery Sentinel Plus: {tr_count('notify.low.title', len(low))}",
         "\n".join(lines),
         notification_id=_LOW_NOTIFICATION_ID,
     )
@@ -94,7 +95,7 @@ async def fire_low_battery_email(title: str, message: str, settings: dict, devic
         if cc:
             targets.extend(a.strip() for a in cc.split(",") if a.strip())
         if targets or service.startswith("notify."):
-            email_message = message + "\n\nTo mute this device, open it in Battery Sentinel Plus."
+            email_message = message + "\n\n" + tr("notify.low.mute_hint")
             await _fire_notify_service(service, title, email_message, targets, platform=settings.get("notify_email_service_platform", ""))
 
     if device.get("notify_mobile", False):
@@ -136,7 +137,7 @@ async def fire_notification(title: str, message: str, settings: dict, device: di
 # ── Unavailable / recovery notifications ──────────────────────────────
 
 async def fire_unavailable_notification(devices: list, settings: dict, panel: str = ""):
-    title = f"Battery Sentinel Plus: {count_noun(len(devices), 'device')} went unavailable"
+    title = f"Battery Sentinel Plus: {tr_count('notify.unavailable', len(devices))}"
     lines = [f"- {d['name']} ({d['entity_id']})" for d in devices]
     message = "\n".join(lines)
 
@@ -158,7 +159,7 @@ async def fire_unavailable_notification(devices: list, settings: dict, panel: st
 
 
 async def fire_recovery_notification(devices: list, settings: dict, panel: str = ""):
-    title = f"Battery Sentinel Plus: {count_noun(len(devices), 'device')} back online"
+    title = f"Battery Sentinel Plus: {tr_count('notify.recovered', len(devices))}"
     lines = [f"- {d['name']} ({d['entity_id']})" for d in devices]
     message = "\n".join(lines)
 
@@ -214,7 +215,7 @@ async def send_daily_report(devices: list, settings: dict, force: bool = False):
         return
 
     html = build_report_html(low, ok, settings, now, include_all)
-    await _fire_notify_service(service, "Battery Sentinel Plus: Daily Battery Report", html, targets, html=html, platform=settings.get("notify_email_service_platform", ""))
+    await _fire_notify_service(service, f"Battery Sentinel Plus: {tr('email.report.heading')}", html, targets, html=html, platform=settings.get("notify_email_service_platform", ""))
     _LOGGER.info("Daily report sent (%d device(s))", len(all_devices))
 
 
@@ -238,7 +239,7 @@ async def fire_script(script_entity_id: str, variables: dict):
 
 async def fire_zwave_node_dead(node: dict, settings: dict):
     title = "Battery Sentinel Plus"
-    message = f"Z-Wave Node dead:\n{node['name']}"
+    message = tr("notify.zwave.dead", name=node["name"])
 
     if node.get("notify_bell", True):
         await _fire_persistent(title, message)
@@ -262,7 +263,7 @@ async def fire_zwave_node_dead(node: dict, settings: dict):
 
 async def fire_zwave_node_recovered(node: dict, settings: dict):
     title = "Battery Sentinel Plus"
-    message = f"Z-Wave Node back online:\n{node['name']}"
+    message = tr("notify.zwave.alive", name=node["name"])
 
     if node.get("notify_bell", True):
         await _fire_persistent(title, message)
@@ -288,7 +289,7 @@ async def fire_zwave_node_recovered(node: dict, settings: dict):
 
 async def fire_zwave_controller_alert(dead_count: int, total: int, settings: dict):
     title = "Battery Sentinel Plus"
-    message = f"Z-Wave network disruption:\n{dead_count} of {total} nodes offline. May indicate a controller or service issue."
+    message = tr("notify.zwave.disruption", dead=dead_count, total=total)
 
     if settings.get("notify_persistent", True):
         await _fire_persistent(title, message)
@@ -310,7 +311,7 @@ async def fire_zwave_controller_alert(dead_count: int, total: int, settings: dic
 
 async def fire_zwave_controller_recovered(alive_count: int, total: int, settings: dict):
     title = "Battery Sentinel Plus"
-    message = f"Z-Wave network recovered:\n{alive_count} of {total} nodes back online."
+    message = tr("notify.zwave.recovered", alive=alive_count, total=total)
 
     if settings.get("notify_persistent", True):
         await _fire_persistent(title, message)
@@ -334,7 +335,7 @@ async def fire_zwave_controller_recovered(alive_count: int, total: int, settings
 
 async def fire_zigbee_node_offline(node: dict, settings: dict):
     title = "Battery Sentinel Plus"
-    message = f"Zigbee device offline:\n{node['name']}"
+    message = tr("notify.zigbee.offline", name=node["name"])
 
     if node.get("notify_bell", True):
         await _fire_persistent(title, message)
@@ -358,7 +359,7 @@ async def fire_zigbee_node_offline(node: dict, settings: dict):
 
 async def fire_zigbee_node_recovered(node: dict, settings: dict):
     title = "Battery Sentinel Plus"
-    message = f"Zigbee device back online:\n{node['name']}"
+    message = tr("notify.zigbee.online", name=node["name"])
 
     if node.get("notify_bell", True):
         await _fire_persistent(title, message)

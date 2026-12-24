@@ -19,6 +19,7 @@ DATA_FILE = "/data/battery_sentinel.json"
 DEFAULT_BATTERY_TYPES = ["AA", "AAA", "C", "9V", "CR2032", "CR2025", "CR123A", "CR2", "18650", "Rechargeable"]
 
 DEFAULT_SETTINGS = {
+    "language": "",
     "default_threshold": 20,
     "battery_types": DEFAULT_BATTERY_TYPES[:],
     "notify_persistent": True,
@@ -83,7 +84,7 @@ def save_settings(updates: dict) -> dict:
     data = _load()
     current = {**DEFAULT_SETTINGS, **data.get("settings", {})}
     allowed = (
-        "default_threshold", "battery_types",
+        "language", "default_threshold", "battery_types",
         "notify_persistent", "notify_email_service", "notify_email_service_platform",
         "notify_email_to", "notify_email_cc",
         "notify_mobile_default_service", "notify_script",

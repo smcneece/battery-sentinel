@@ -2,6 +2,8 @@
 Kept in its own module so ha_api, notifications, and email_html can all import
 without creating circular dependencies."""
 
+from i18n import tr
+
 
 def device_is_low(device: dict) -> bool:
     """Return True if the device is currently below its alert threshold.
@@ -33,12 +35,20 @@ def numeric_level(device: dict) -> float:
 
 
 def level_str(device: dict) -> str:
-    """Human-readable battery level string for notifications and reports."""
-    return f"{percent_str(device)} (Low)" if device.get("binary_low") else percent_str(device)
+    """Translated battery level for notifications and reports."""
+    return f"{level_text(device)} ({tr('device.level.low')})" if device.get("binary_low") else level_text(device)
+
+
+def level_text(device: dict) -> str:
+    """Translated level from the device's main battery sensor only, without the (Low) marker."""
+    text = percent_str(device)
+    key = {"Unavailable": "zigbee.status.unavailable", "Low": "device.level.low", "OK": "device.level.ok"}.get(text)
+    return tr(key) if key else text
 
 
 def percent_str(device: dict) -> str:
-    """Level from the device's main battery sensor only, without the (Low) marker."""
+    """Untranslated level from the device's main battery sensor. Passed to user scripts, which
+    may compare against these English values, so it must not be translated."""
     if device["state"] in ("unavailable", "unknown"):
         return "Unavailable"
     if device["entity_id"].startswith("binary_sensor."):
@@ -76,11 +86,6 @@ def report_sort_key(device: dict) -> float:
         return float(device["state"])
     except (ValueError, TypeError):
         return 100
-
-
-def count_noun(n: int, singular: str, plural: str = "") -> str:
-    """'1 device' / '3 devices' -- count followed by the correctly pluralised noun."""
-    return f"{n} {singular if n == 1 else (plural or singular + 's')}"
 
 
 def md_link(text: str, link: str) -> str:

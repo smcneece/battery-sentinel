@@ -2,6 +2,11 @@
 
 For full release notes and details on each version, see the [GitHub Releases page](https://github.com/smcneece/battery-sentinel/releases).
 
+## 2026.12.3
+- New: notifications, email alerts, and the daily report are now translated, with dates in the local format; German, Spanish, and French are included; suggested by Tomti06 (@Tomti06) in #47
+- Changed: the language picked in Settings > General is now saved in the add-on instead of per browser, and applies to the page, notifications, emails, and the daily report; a language already picked in a browser carries over; on Automatic the page follows the browser and notifications follow the Home Assistant language; scripts still receive `battery_level` in English
+- French translation wording improvements suggested by Tomti06 (@Tomti06) in #47
+
 ## 2026.12.2
 - Fixed: devices that report both a percentage and a Low/OK battery sensor now count as low when the Low/OK sensor says low, even if the percentage is above the alert threshold; previously the Low/OK sensor was dropped as a duplicate and its state ignored, so a device could report a low battery without ever alerting (#49)
 - French (Français) translation contributed by Niko (@nturbin) in #48

@@ -186,8 +186,10 @@ Battery Sentinel Plus can automatically identify battery types for your devices 
 - Bulk **Keep All Mine** / **Use All Database** buttons in the modal footer resolve everything at once
 - Any new battery types discovered are added to your managed battery type list automatically
 
-### Interface Language
-Battery Sentinel Plus detects your browser's language automatically on first load and displays the interface in that language if a translation is available. You can also override the language manually in Settings > General. The preference is saved per browser, so different users on the same Home Assistant instance can use different languages independently.
+### Language
+Pick a language in Settings > General and it applies to everything: the interface, notifications, emails, and the daily report. On **Automatic** (the default), the interface follows your browser's language and notifications and emails follow the language set in Home Assistant. Anything without a translation is shown in English.
+
+Scripts triggered by Battery Sentinel Plus always receive `battery_level` in English (`Low`, `OK`, or a percentage), so automations work the same in every language.
 
 English is bundled. Additional languages appear in the selector automatically once community translations are contributed -- there is no code change required. Translations are simple flat JSON files; see [Contributing a translation](#contributing-a-translation) below.
 
@@ -449,6 +451,7 @@ A few things to keep in mind before opening one:
 - [IsaTTeN](https://github.com/IsaTTeN): Spanish (Español) translation
 - [mike-cernak](https://github.com/mike-cernak): German (Deutsch) translation
 - [Niko](https://github.com/nturbin): French (Français) translation
+- [Tomti06](https://github.com/Tomti06): French translation review
 - [Matt Richardson](https://github.com/matt-richardson): clickable device links in bell notifications and singular/plural notification titles
 
 ## Acknowledgments

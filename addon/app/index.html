@@ -283,7 +283,7 @@
         <div class="setting-row">
           <label data-i18n="settings.general.language_label">Language</label>
           <select id="setting-language" style="max-width:200px" onchange="changeLanguage(this.value)"></select>
-          <p style="font-size:.82rem;color:var(--bs-text-dim);margin-top:.25rem" data-i18n="settings.general.language_desc">Interface language. Changing this reloads the page.</p>
+          <p style="font-size:.82rem;color:var(--bs-text-dim);margin-top:.25rem" data-i18n="settings.general.language_desc">Language for the interface, notifications, emails, and daily report. Changing this reloads the page.</p>
         </div>
         <div class="setting-row">
           <label data-i18n="settings.general.integrations_label">Integrations</label>
@@ -822,7 +822,32 @@ function esc(s) { const d = document.createElement('div'); d.textContent = s == 
 // ── i18n ──────────────────────────────────────────────────────────────
 let _locale = {};
 let _enLocale = {};
-const _i18nLang = localStorage.getItem('bs_language') || (navigator.language || 'en').split('-')[0];
+let _i18nLang = 'en';
+
+async function saveLanguage(lang) {
+  const r = await fetch(BASE + "/api/settings", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ language: lang }),
+  });
+  if (!r.ok) throw new Error();
+}
+
+async function resolveLanguage() {
+  const browserLang = (navigator.language || 'en').split('-')[0];
+  // Before 2026.12.3 the choice was saved per browser; move it to the add-on once
+  const oldChoice = localStorage.getItem('bs_language');
+  try {
+    const r = await fetch(BASE + "/api/settings");
+    if (!r.ok) throw new Error();
+    const saved = (await r.json()).language;
+    if (!saved && oldChoice) await saveLanguage(oldChoice);
+    localStorage.removeItem('bs_language');
+    _i18nLang = saved || oldChoice || browserLang;
+  } catch {
+    _i18nLang = oldChoice || browserLang;
+  }
+}
 
 async function loadLocale() {
   try {
@@ -865,9 +890,13 @@ const _availableLanguages = [
   { code: 'zh', label: '中文' },
 ];
 
-function changeLanguage(lang) {
-  localStorage.setItem('bs_language', lang);
-  location.reload();
+async function changeLanguage(lang) {
+  try {
+    await saveLanguage(lang);
+    location.reload();
+  } catch {
+    alert(t('settings.save_failed'));
+  }
 }
 
 async function openAbout() {
@@ -1948,6 +1977,7 @@ async function saveSettings() {
 
 // ── Init ──────────────────────────────────────────────────────────────
 async function init() {
+  await resolveLanguage();
   await loadLocale();
   applyI18n();
   try {
@@ -1976,15 +2006,15 @@ async function init() {
       try {
         const r = await fetch(`${BASE}/locales/available`);
         const available = r.ok ? await r.json() : ['en'];
-        langEl.innerHTML = available.map(code => {
+        langEl.innerHTML = `<option value="">${t('settings.general.language_auto')}</option>` + available.map(code => {
           const meta = _availableLanguages.find(l => l.code === code);
           const label = meta ? meta.label : code;
-          return `<option value="${code}"${_i18nLang === code ? ' selected' : ''}>${label}</option>`;
+          return `<option value="${code}">${label}</option>`;
         }).join('');
       } catch {
         langEl.innerHTML = `<option value="en">English</option>`;
       }
-      langEl.value = _i18nLang;
+      langEl.value = _settings.language || '';
     }
     document.getElementById("setting-threshold").value         = _settings.default_threshold || 20;
     document.getElementById("setting-notify-persistent").checked = _settings.notify_persistent !== false;

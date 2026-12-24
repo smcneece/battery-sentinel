@@ -23,6 +23,16 @@ Missing keys automatically fall back to English, so a partial translation is per
 
 The `history.range.*` keys (`7d`, `30d`, `90d`, `6m`, `1y`) use English abbreviations by default. Translate these to match your language's conventions -- for example, German would use `7T` (Tag), `6M` (Monat), `1J` (Jahr).
 
+## Notifications and emails
+
+Keys starting with `notify.` and `email.` are the text of notifications, email alerts, and the daily report.
+
+- Keys ending in `.one` are used when the count is 1, and `.other` for everything else.
+- `date.months` is the 12 month names in order, separated by commas.
+- `date.format` controls how dates look. `{month}` is the month name, `{day}` is the day number, `%Y` is the year, and `%H:%M` is 24-hour time. For example, French uses `{day} {month} %Y à %H:%M`.
+
+To test these, select your language and click **Send Report Now** in Settings.
+
 ## Notes
 
 - The `en.json` file is the source of truth. If a new feature adds strings to `en.json`, existing translations can be updated by PR.

@@ -18,13 +18,15 @@ import notifications
 import storage
 import zwave_monitor
 import zigbee_monitor
-from device_utils import count_noun, device_is_low, level_str, numeric_level, percent_str, format_line
+import i18n
+from device_utils import device_is_low, level_str, level_text, numeric_level, percent_str, format_line
+from i18n import tr, tr_count
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 logging.getLogger("aiohttp.access").setLevel(logging.WARNING)
 _LOGGER = logging.getLogger(__name__)
 
-VERSION = "2026.12.2"
+VERSION = "2026.12.3"
 
 _cache: list = []
 _startup_logged = False
@@ -32,6 +34,12 @@ _first_run = True
 _zigbee_first_run = True
 _ha_tz: datetime.timezone = None
 _grace_until: datetime.datetime | None = None
+_ha_language = ""
+
+
+def _apply_language(settings: dict):
+    """Use the language picked in Settings, or HA's own language if none was ever picked."""
+    i18n.set_language(settings.get("language") or _ha_language or "en")
 
 
 def _start_grace(reason: str):
@@ -55,8 +63,11 @@ def _local_now() -> datetime.datetime:
 
 
 async def do_refresh():
-    global _cache, _startup_logged, _first_run, _ha_tz
+    global _cache, _startup_logged, _first_run, _ha_tz, _ha_language
     _LOGGER.info("Refreshing battery entities from HA")
+    if not storage.get_settings().get("language"):
+        _ha_language = (await ha_api.get_ha_config()).get("language") or _ha_language
+    _apply_language(storage.get_settings())
     if _ha_tz is None:
         tz_name = await ha_api.get_ha_timezone()
         if tz_name:
@@ -144,7 +155,7 @@ async def do_refresh():
         lines = [format_line(d, include_type) for d in new_devices]
         bell_lines = [format_line(d, include_type, link(d)) for d in new_devices]
         await notifications.fire_notification(
-            f"Battery Sentinel Plus: {count_noun(len(new_devices), 'new battery device')} discovered",
+            f"Battery Sentinel Plus: {tr_count('notify.new_devices', len(new_devices))}",
             "\n".join(lines),
             settings,
             bell_message="\n".join(bell_lines),
@@ -181,15 +192,16 @@ async def do_refresh():
                 pass
 
         if is_low and not device.get("alert_sent") and not is_muted and not in_cooldown:
-            _LOGGER.info("Alert: %s is low (%s), sending notifications", device["name"], level_str(device))
+            _LOGGER.info("Alert: %s is low (%s), sending notifications", device["name"], percent_str(device))
             if device.get("binary_low"):
-                message = f"{device['name']} is reporting a low battery (level: {percent_str(device)})."
+                message = tr("notify.low.message_sensor", name=device["name"], level=level_text(device))
             elif device["entity_id"].startswith("binary_sensor."):
-                message = f"{device['name']} battery is low ({level_str(device)})."
+                message = tr("notify.low.message", name=device["name"], level=level_str(device))
             else:
-                message = f"{device['name']} battery is low ({level_str(device)}). Threshold: {device.get('alert_threshold', 15)}%"
+                message = (tr("notify.low.message", name=device["name"], level=level_str(device)) + " "
+                           + tr("notify.low.threshold", threshold=device.get("alert_threshold", 15)))
             await notifications.fire_low_battery_email(
-                "Battery Sentinel Plus: Low battery",
+                f"Battery Sentinel Plus: {tr('notify.low.alert_title')}",
                 message,
                 settings,
                 device,
@@ -198,7 +210,7 @@ async def do_refresh():
             cooldown_dt = datetime.datetime.now() + datetime.timedelta(hours=24)
             storage.set_alert_cooldown_until(device["entity_id"], cooldown_dt.isoformat())
         elif not is_low and device.get("alert_sent"):
-            _LOGGER.info("Alert reset: %s recovered (%s)", device["name"], level_str(device))
+            _LOGGER.info("Alert reset: %s recovered (%s)", device["name"], percent_str(device))
             storage.set_alert_sent(device["entity_id"], False)
         elif is_low and is_muted:
             _LOGGER.debug("Notifications muted for %s until %s", device["name"], muted_until)
@@ -210,7 +222,7 @@ async def do_refresh():
             else:
                 script = dev_script or settings.get("notify_script", "")
             if script and device.get("script_last_run") != today:
-                _LOGGER.info("Script trigger: %s → %s for %s", script, level_str(device), device["name"])
+                _LOGGER.info("Script trigger: %s → %s for %s", script, percent_str(device), device["name"])
                 await notifications.fire_script(script, {
                     "device_name":   device.get("name", ""),
                     "battery_level": percent_str(device),
@@ -417,6 +429,7 @@ async def handle_api_settings_post(request):
         data = await request.json()
         old_settings = storage.get_settings()
         result = storage.save_settings(data)
+        _apply_language(result)
         _LOGGER.info("Settings saved")
         # Trigger immediate Zigbee scan when monitoring is first enabled
         if result.get("zigbee_monitor_enabled") and not old_settings.get("zigbee_monitor_enabled"):

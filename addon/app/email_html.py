@@ -6,17 +6,23 @@ import datetime
 import html as html_mod
 
 from device_utils import device_is_low, level_str, level_color
+from i18n import tr, format_datetime
 
 _REPO_URL = "https://github.com/smcneece/battery-sentinel"
 
-_FOOTER = (
-    f"<tr><td style='background:#f5f5f5;padding:12px 20px;text-align:center;"
-    f"border-top:1px solid #e0e0e0'>"
-    f"<span style='color:#aaa;font-size:.78em'>"
-    f"<a href='{_REPO_URL}' style='color:#58a6ff;text-decoration:none'>Battery Sentinel Plus</a>"
-    f" &mdash; Home Assistant Device Monitor</span>"
-    f"</td></tr></table></body></html>"
-)
+def _t(key: str) -> str:
+    return html_mod.escape(tr(key))
+
+
+def _footer() -> str:
+    return (
+        f"<tr><td style='background:#f5f5f5;padding:12px 20px;text-align:center;"
+        f"border-top:1px solid #e0e0e0'>"
+        f"<span style='color:#aaa;font-size:.78em'>"
+        f"<a href='{_REPO_URL}' style='color:#58a6ff;text-decoration:none'>Battery Sentinel Plus</a>"
+        f" &mdash; {_t('email.footer')}</span>"
+        f"</td></tr></table></body></html>"
+    )
 
 _HEADER_STYLE = (
     "<!DOCTYPE html><html><body style='margin:0;padding:20px;background:#efefef;"
@@ -32,9 +38,9 @@ _HEADER_STYLE = (
 def _two_col_rows(devices: list) -> str:
     header_row = (
         "<tr style='background:#f8f8f8'>"
-        "<th style='padding:7px 14px;text-align:left;color:#aaa;font-weight:normal;font-size:.82em;border-bottom:1px solid #eee'>Device</th>"
-        "<th style='padding:7px 14px;text-align:left;color:#aaa;font-weight:normal;font-size:.82em;border-bottom:1px solid #eee'>Entity ID</th>"
-        "<th style='padding:7px 14px;text-align:left;color:#aaa;font-weight:normal;font-size:.82em;border-bottom:1px solid #eee'>Room</th>"
+        f"<th style='padding:7px 14px;text-align:left;color:#aaa;font-weight:normal;font-size:.82em;border-bottom:1px solid #eee'>{_t('device.col.device')}</th>"
+        f"<th style='padding:7px 14px;text-align:left;color:#aaa;font-weight:normal;font-size:.82em;border-bottom:1px solid #eee'>{_t('email.col.entity_id')}</th>"
+        f"<th style='padding:7px 14px;text-align:left;color:#aaa;font-weight:normal;font-size:.82em;border-bottom:1px solid #eee'>{_t('device.col.room')}</th>"
         "</tr>"
     )
     rows = "".join(
@@ -49,42 +55,42 @@ def _two_col_rows(devices: list) -> str:
 
 
 def build_unavailable_html(devices: list, now: datetime.datetime) -> str:
-    timestamp = now.strftime("%B %d, %Y at %I:%M %p")
+    timestamp = html_mod.escape(format_datetime(now))
     return (
         f"{_HEADER_STYLE}"
-        f"<div style='color:#888;font-size:.8em;margin-top:5px;padding-left:38px'>Device Unavailable Alert &mdash; {timestamp}</div>"
+        f"<div style='color:#888;font-size:.8em;margin-top:5px;padding-left:38px'>{_t('email.unavailable.heading')} &mdash; {timestamp}</div>"
         f"</td></tr>"
         f"<tr><td style='background:#fff;padding:4px 0'>"
         f"<table width='100%' cellpadding='0' cellspacing='0'>"
         f"<tr><td colspan='3' style='padding:16px 14px 6px;font-weight:bold;color:#cc8800;"
         f"border-bottom:2px solid #cc8800;font-size:.92em'>"
-        f"&#9888; Went Unavailable <span style='font-weight:normal;color:#aaa'>({len(devices)})</span></td></tr>"
+        f"&#9888; {_t('email.unavailable.section')} <span style='font-weight:normal;color:#aaa'>({len(devices)})</span></td></tr>"
         f"{_two_col_rows(devices)}"
         f"</table></td></tr>"
-        f"{_FOOTER}"
+        f"{_footer()}"
     )
 
 
 def build_recovery_html(devices: list, now: datetime.datetime) -> str:
-    timestamp = now.strftime("%B %d, %Y at %I:%M %p")
+    timestamp = html_mod.escape(format_datetime(now))
     return (
         f"{_HEADER_STYLE}"
-        f"<div style='color:#888;font-size:.8em;margin-top:5px;padding-left:38px'>Device Recovery Alert &mdash; {timestamp}</div>"
+        f"<div style='color:#888;font-size:.8em;margin-top:5px;padding-left:38px'>{_t('email.recovery.heading')} &mdash; {timestamp}</div>"
         f"</td></tr>"
         f"<tr><td style='background:#fff;padding:4px 0'>"
         f"<table width='100%' cellpadding='0' cellspacing='0'>"
         f"<tr><td colspan='3' style='padding:16px 14px 6px;font-weight:bold;color:#2a7d2a;"
         f"border-bottom:2px solid #2a7d2a;font-size:.92em'>"
-        f"&#10003; Back Online <span style='font-weight:normal;color:#aaa'>({len(devices)})</span></td></tr>"
+        f"&#10003; {_t('email.recovery.section')} <span style='font-weight:normal;color:#aaa'>({len(devices)})</span></td></tr>"
         f"{_two_col_rows(devices)}"
         f"</table></td></tr>"
-        f"{_FOOTER}"
+        f"{_footer()}"
     )
 
 
 def build_report_html(low: list, ok: list, settings: dict, now: datetime.datetime, include_all: bool) -> str:
     include_type = settings.get("report_include_battery_type", False)
-    timestamp = now.strftime("%B %d, %Y at %I:%M %p")
+    timestamp = html_mod.escape(format_datetime(now))
     cols = 4 if include_type else 3
 
     red_thr    = int(settings.get("color_threshold_red", 10))
@@ -107,15 +113,15 @@ def build_report_html(low: list, ok: list, settings: dict, now: datetime.datetim
     def section(heading, accent, devices):
         if not devices:
             return ""
-        type_th = f"<th style='padding:7px 14px;text-align:left;color:#aaa;font-weight:normal;font-size:.82em;border-bottom:1px solid #eee'>Type</th>" if include_type else ""
+        type_th = f"<th style='padding:7px 14px;text-align:left;color:#aaa;font-weight:normal;font-size:.82em;border-bottom:1px solid #eee'>{_t('email.col.type')}</th>" if include_type else ""
         hdr = (
             f"<tr><td colspan='{cols}' style='padding:16px 14px 6px;font-weight:bold;"
             f"color:{accent};border-bottom:2px solid {accent};font-size:.92em'>"
             f"{heading} <span style='font-weight:normal;color:#aaa'>({len(devices)})</span></td></tr>"
             f"<tr style='background:#f8f8f8'>"
-            f"<th style='padding:7px 14px;text-align:left;color:#aaa;font-weight:normal;font-size:.82em;border-bottom:1px solid #eee'>Device</th>"
-            f"<th style='padding:7px 14px;text-align:left;color:#aaa;font-weight:normal;font-size:.82em;border-bottom:1px solid #eee'>Room</th>"
-            f"<th style='padding:7px 14px;text-align:right;color:#aaa;font-weight:normal;font-size:.82em;border-bottom:1px solid #eee'>Level</th>"
+            f"<th style='padding:7px 14px;text-align:left;color:#aaa;font-weight:normal;font-size:.82em;border-bottom:1px solid #eee'>{_t('device.col.device')}</th>"
+            f"<th style='padding:7px 14px;text-align:left;color:#aaa;font-weight:normal;font-size:.82em;border-bottom:1px solid #eee'>{_t('device.col.room')}</th>"
+            f"<th style='padding:7px 14px;text-align:right;color:#aaa;font-weight:normal;font-size:.82em;border-bottom:1px solid #eee'>{_t('device.col.level')}</th>"
             f"{type_th}</tr>"
         )
         rows = "".join(device_row(d, i % 2 == 0) for i, d in enumerate(devices))
@@ -125,20 +131,20 @@ def build_report_html(low: list, ok: list, settings: dict, now: datetime.datetim
     if not low and not ok:
         body = (
             f"<tr><td colspan='{cols}' style='padding:32px;text-align:center;color:#4c4;font-size:1.05em'>"
-            f"&#10003; All batteries are OK &mdash; nothing to report."
+            f"&#10003; {_t('email.report.all_ok')}"
             f"</td></tr>"
         )
     elif include_all:
-        body = section("&#9888; Needs Attention", "#cc3333", low) + section("&#10003; All Batteries", "#555", ok)
+        body = section(f"&#9888; {_t('email.report.attention')}", "#cc3333", low) + section(f"&#10003; {_t('email.report.all')}", "#555", ok)
     else:
-        body = section("&#9888; Low Batteries", "#cc3333", low)
+        body = section(f"&#9888; {_t('email.report.low')}", "#cc3333", low)
 
     return (
         f"{_HEADER_STYLE}"
-        f"<div style='color:#888;font-size:.8em;margin-top:5px;padding-left:38px'>Daily Battery Report &mdash; {timestamp}</div>"
+        f"<div style='color:#888;font-size:.8em;margin-top:5px;padding-left:38px'>{_t('email.report.heading')} &mdash; {timestamp}</div>"
         f"</td></tr>"
         f"<tr><td style='background:#fff;padding:4px 0'>"
         f"<table width='100%' cellpadding='0' cellspacing='0'>{body}</table>"
         f"</td></tr>"
-        f"{_FOOTER}"
+        f"{_footer()}"
     )
