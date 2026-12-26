@@ -218,7 +218,7 @@
     </div>
     <span class="toolbar-label" data-i18n="toolbar.battery_type_label">Battery Type:</span>
     <select id="type-filter" class="toolbar-sel">
-      <option value="" data-i18n-value="toolbar.apply_type_option">-- Apply Type --</option>
+      <option value="" data-i18n="toolbar.apply_type_option">-- Apply Type --</option>
     </select>
     <button id="apply-type-btn" class="btn btn-secondary toolbar-apply" style="display:none" onclick="applyTypeToVisible()"></button>
     <span class="toolbar-label" data-i18n="toolbar.threshold_label">Alert Threshold:</span>
@@ -243,16 +243,16 @@
       <option value="85">85%</option>
       <option value="90">90%</option>
       <option value="95">95%</option>
-      <option value="-1">Ignore</option>
+      <option value="-1" data-i18n="toolbar.threshold_ignore">Ignore</option>
     </select>
     <button id="apply-threshold-btn" class="btn btn-secondary toolbar-apply" style="display:none" onclick="applyThresholdToVisible()"></button>
   </div>
 
-  <div id="content"><p class="loading">Loading devices...</p></div>
+  <div id="content"><p class="loading" data-i18n="device.loading">Loading devices...</p></div>
 
   <div id="hidden-section" style="display:none;margin-top:.5rem;border-top:1px solid var(--bs-border)">
     <div onclick="toggleHiddenSection()" style="padding:.5rem 1rem;color:var(--bs-text-dim);font-size:.82rem;cursor:pointer;user-select:none">
-      <span id="hidden-toggle-icon">&#9654;</span> Hidden devices (<span id="hidden-count">0</span>)
+      <span id="hidden-toggle-icon">&#9654;</span> <span id="hidden-label"></span>
     </div>
     <div id="hidden-list" style="display:none"></div>
   </div>
@@ -349,14 +349,14 @@
           <label data-i18n="settings.notifications.mobile_label">Default mobile service</label>
           <p data-i18n="settings.notifications.mobile_desc">Used when a device has Mobile enabled but no specific service set.</p>
           <select id="setting-mobile-default">
-            <option value="" data-i18n-value="settings.notifications.none_option">-- None --</option>
+            <option value="" data-i18n="settings.notifications.none_option">-- None --</option>
           </select>
         </div>
         <div class="setting-row" style="margin-bottom:.5rem">
           <label data-i18n="settings.notifications.script_label">Global script trigger</label>
           <p data-i18n="settings.notifications.script_desc">Script to run when any device crosses its threshold. Per-device script overrides this.</p>
           <select id="setting-notify-script">
-            <option value="" data-i18n-value="settings.notifications.none_option">-- None --</option>
+            <option value="" data-i18n="settings.notifications.none_option">-- None --</option>
           </select>
         </div>
         <div class="notify-row" style="margin-bottom:.85rem">
@@ -393,7 +393,7 @@
           <label data-i18n="settings.notifications.email_service_label">Email notify service</label>
           <p data-i18n="settings.notifications.email_service_desc">Which HA notify service sends email alerts. Select a Gmail, SMTP, or similar email-capable service.</p>
           <select id="setting-notify-service">
-            <option value="" data-i18n-value="settings.notifications.none_option">-- None --</option>
+            <option value="" data-i18n="settings.notifications.none_option">-- None --</option>
           </select>
         </div>
         <div class="setting-row">
@@ -440,8 +440,8 @@
         <div class="setting-row">
           <label data-i18n="settings.report.include_label">Include in report</label>
           <select id="setting-daily-include">
-            <option value="low" data-i18n-value="settings.report.include.low">Low batteries only</option>
-            <option value="all" data-i18n-value="settings.report.include.all">All batteries (full status)</option>
+            <option value="low" data-i18n="settings.report.include.low">Low batteries only</option>
+            <option value="all" data-i18n="settings.report.include.all">All batteries (full status)</option>
           </select>
         </div>
         <div class="notify-row" style="margin-top:.5rem">
@@ -595,8 +595,8 @@
       <div class="field">
         <label data-i18n="zigbee.modal.script_label">Script trigger</label>
         <select id="zigbee-modal-script">
-          <option value="" data-i18n-value="zigbee.modal.script_global">-- Use global default --</option>
-          <option value="__disabled__" data-i18n-value="zigbee.modal.script_disabled">-- Disabled for this device --</option>
+          <option value="" data-i18n="zigbee.modal.script_global">-- Use global default --</option>
+          <option value="__disabled__" data-i18n="zigbee.modal.script_disabled">-- Disabled for this device --</option>
         </select>
       </div>
     </div>
@@ -643,8 +643,8 @@
             </label>
           </div>
           <select id="modal-threshold-binary" style="display:none">
-            <option value="15" data-i18n-value="modal.threshold_monitor">Monitor</option>
-            <option value="-1" data-i18n-value="modal.threshold_ignore">Ignore</option>
+            <option value="15" data-i18n="modal.threshold_monitor">Monitor</option>
+            <option value="-1" data-i18n="modal.threshold_ignore">Ignore</option>
           </select>
         </div>
       </div>
@@ -655,13 +655,13 @@
       <div class="field">
         <label data-i18n="modal.mute_label">Mute battery level notifications</label>
         <select id="modal-mute-select">
-          <option value="" data-i18n-value="modal.mute.not_muted">Not muted</option>
-          <option value="1h" data-i18n-value="modal.mute.1h">1 hour</option>
-          <option value="3h" data-i18n-value="modal.mute.3h">3 hours</option>
-          <option value="8h" data-i18n-value="modal.mute.8h">8 hours</option>
-          <option value="1d" data-i18n-value="modal.mute.1d">1 day</option>
-          <option value="3d" data-i18n-value="modal.mute.3d">3 days</option>
-          <option value="7d" data-i18n-value="modal.mute.7d">1 week</option>
+          <option value="" data-i18n="modal.mute.not_muted">Not muted</option>
+          <option value="1h" data-i18n="modal.mute.1h">1 hour</option>
+          <option value="3h" data-i18n="modal.mute.3h">3 hours</option>
+          <option value="8h" data-i18n="modal.mute.8h">8 hours</option>
+          <option value="1d" data-i18n="modal.mute.1d">1 day</option>
+          <option value="3d" data-i18n="modal.mute.3d">3 days</option>
+          <option value="7d" data-i18n="modal.mute.7d">1 week</option>
         </select>
       </div>
       <div class="field">
@@ -685,14 +685,14 @@
       <div class="field">
         <label data-i18n="modal.mobile_label">Mobile app notification</label>
         <select id="modal-mobile-service">
-          <option value="" data-i18n-value="modal.mobile_disabled">-- Disabled --</option>
+          <option value="" data-i18n="modal.mobile_disabled">-- Disabled --</option>
         </select>
       </div>
       <div class="field">
         <label data-i18n="modal.script_label">Script trigger</label>
         <select id="modal-notify-script">
-          <option value="" data-i18n-value="modal.script_global">-- Use global default --</option>
-          <option value="__disabled__" data-i18n-value="modal.script_disabled">-- Disabled for this device --</option>
+          <option value="" data-i18n="modal.script_global">-- Use global default --</option>
+          <option value="__disabled__" data-i18n="modal.script_disabled">-- Disabled for this device --</option>
         </select>
       </div>
       <div class="field">
@@ -803,8 +803,8 @@
       <div class="field">
         <label data-i18n="zwave.modal.script_label">Script trigger</label>
         <select id="zwave-modal-script">
-          <option value="" data-i18n-value="zwave.modal.script_global">-- Use global default --</option>
-          <option value="__disabled__" data-i18n-value="zwave.modal.script_disabled">-- Disabled for this node --</option>
+          <option value="" data-i18n="zwave.modal.script_global">-- Use global default --</option>
+          <option value="__disabled__" data-i18n="zwave.modal.script_disabled">-- Disabled for this node --</option>
         </select>
       </div>
     </div>
@@ -874,7 +874,6 @@ function applyI18n() {
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
   document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
-  document.querySelectorAll('[data-i18n-value]').forEach(el => { el.value = t(el.dataset.i18nValue); });
 }
 
 const _availableLanguages = [
@@ -1711,7 +1710,7 @@ async function loadHiddenDevices() {
   try {
     const r = await fetch(BASE + "/api/hidden-devices");
     const hidden = await r.json();
-    document.getElementById("hidden-count").textContent = hidden.length;
+    document.getElementById("hidden-label").textContent = t('hidden.section_label', { count: hidden.length });
     document.getElementById("hidden-section").style.display = hidden.length ? "" : "none";
     document.getElementById("hidden-list").innerHTML = hidden.map(d =>
       `<div style="display:flex;justify-content:space-between;align-items:center;padding:.4rem 1rem;border-top:1px solid var(--bs-border)">
