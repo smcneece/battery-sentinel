@@ -99,7 +99,7 @@ def build_report_html(low: list, ok: list, settings: dict, now: datetime.datetim
     def device_row(d, stripe):
         bg    = "#fff9f9" if stripe and device_is_low(d) else ("#f9f9f9" if stripe else "#fff")
         color = level_color(d, red_thr, yellow_thr)
-        lvl   = level_str(d)
+        lvl   = html_mod.escape(level_str(d))
         area  = html_mod.escape(d.get("area") or "")
         btype = f"<td style='padding:7px 14px;color:#888;font-size:.85em'>{html_mod.escape(d.get('battery_type', ''))}</td>" if include_type else ""
         return (

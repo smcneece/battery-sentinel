@@ -110,7 +110,8 @@ async def get_ha_version() -> str:
     return data.get("version", "")
 
 
-async def get_battery_entities():
+async def get_battery_entities() -> list | None:
+    """All battery entities, or None if HA could not be reached (not the same as having none)."""
     try:
         async with aiohttp.ClientSession() as session:
             async with session.get(
@@ -120,7 +121,7 @@ async def get_battery_entities():
             ) as resp:
                 if resp.status != 200:
                     _LOGGER.error("HA API returned %s", resp.status)
-                    return []
+                    return None
                 states = await resp.json()
 
         batteries = [
@@ -139,7 +140,7 @@ async def get_battery_entities():
 
     except Exception:
         _LOGGER.exception("Failed to fetch battery entities from HA")
-        return []
+        return None
 
 
 async def get_entity_registry_sets() -> tuple[set, set]:

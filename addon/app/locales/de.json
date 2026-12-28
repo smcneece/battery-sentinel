@@ -297,6 +297,7 @@
   "notify.low.alert_title": "Niedriger Batteriestand",
   "notify.low.message": "Der Batteriestand von {name} ist niedrig ({level}).",
   "notify.low.message_sensor": "{name} meldet einen niedrigen Batteriestand ({level}).",
+  "notify.low.sensor": "Niedriger Batteriestand gemeldet von: {sensor}",
   "notify.low.threshold": "Warnschwelle: {threshold} %",
   "notify.low.mute_hint": "Um die Benachrichtigungen für dieses Gerät stummzuschalten, öffne es in Battery Sentinel Plus.",
   "notify.new_devices.one": "{count} neues batteriebetriebenes Gerät erkannt",
@@ -326,5 +327,12 @@
   "email.col.type": "Typ",
 
   "date.format": "{day}. {month} %Y, %H:%M Uhr",
-  "date.months": "Januar,Februar,März,April,Mai,Juni,Juli,August,September,Oktober,November,Dezember"
+  "date.months": "Januar,Februar,März,April,Mai,Juni,Juli,August,September,Oktober,November,Dezember",
+
+  "tip.history": "Verlauf anzeigen",
+  "tip.rename": "Zum Umbenennen in Home Assistant klicken",
+  "tip.quantity": "Anzahl der Batterien",
+  "tip.clear": "Leeren",
+  "tip.close": "Schließen",
+  "tip.remove": "Entfernen"
 }

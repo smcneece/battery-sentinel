@@ -95,6 +95,10 @@ async def check_nodes(settings: dict, first_run: bool, metadata: dict = None, in
     merged = storage.merge_zwave_nodes(nodes)
     stored = {n["entity_id"]: n for n in merged}
 
+    if all(n["state"] in ("unavailable", "unknown") for n in nodes):
+        # Z-Wave JS itself is down, so nothing is known about any node yet
+        return
+
     if in_grace:
         # Z-Wave JS may still be interviewing nodes after a restart; don't start dead
         # clocks yet. Nodes alerted before the restart keep their flags.

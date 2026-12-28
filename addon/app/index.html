@@ -214,7 +214,7 @@
   <div class="device-toolbar">
     <div style="position:relative;display:inline-flex;align-items:center">
       <input type="text" id="device-search" placeholder="Filter devices..." data-i18n-placeholder="toolbar.filter_placeholder" autocomplete="off" style="padding-right:1.6rem">
-      <button id="search-clear" onclick="clearSearch()" title="Clear" style="display:none;position:absolute;right:5px;background:none;border:none;color:var(--bs-text-dim);cursor:pointer;font-size:1.1rem;line-height:1;padding:0">&#x2715;</button>
+      <button id="search-clear" onclick="clearSearch()" title="Clear" data-i18n-title="tip.clear" style="display:none;position:absolute;right:5px;background:none;border:none;color:var(--bs-text-dim);cursor:pointer;font-size:1.1rem;line-height:1;padding:0">&#x2715;</button>
     </div>
     <span class="toolbar-label" data-i18n="toolbar.battery_type_label">Battery Type:</span>
     <select id="type-filter" class="toolbar-sel">
@@ -555,7 +555,7 @@
         <div id="zigbee-modal-name" style="font-size:1.05rem;font-weight:500;color:var(--bs-text)"></div>
         <div class="entity-id" id="zigbee-modal-entity" style="margin-top:.2rem"></div>
       </div>
-      <button class="modal-close" onclick="closeZigbeeModal()" title="Close">&times;</button>
+      <button class="modal-close" onclick="closeZigbeeModal()" title="Close" data-i18n-title="tip.close">&times;</button>
     </div>
     <div class="modal-body">
       <div class="field-row">
@@ -611,11 +611,12 @@
   <div class="modal-box">
     <div class="modal-header">
       <div style="flex:1;min-width:0">
-        <input type="text" class="modal-name-input" id="modal-name-input" title="Click to rename in Home Assistant">
+        <input type="text" class="modal-name-input" id="modal-name-input" title="Click to rename in Home Assistant" data-i18n-title="tip.rename">
         <div class="entity-id" id="modal-entity" style="margin-top:.2rem"></div>
         <div class="entity-id" id="modal-hw-info" style="margin-top:.15rem"></div>
+        <div id="modal-low-sensor" style="margin-top:.3rem;font-size:.85rem;color:var(--bs-crit)"></div>
       </div>
-      <button class="modal-close" onclick="closeModal()" title="Close">&times;</button>
+      <button class="modal-close" onclick="closeModal()" title="Close" data-i18n-title="tip.close">&times;</button>
     </div>
     <div class="modal-itabs">
       <button class="modal-itab active" data-tab="details" onclick="switchModalTab('details')" data-i18n="modal.tab.details">Details</button>
@@ -627,7 +628,7 @@
         <div class="field">
           <label data-i18n="modal.battery_type_label">Battery Type</label>
           <div style="display:flex;align-items:center;gap:.5rem">
-            <input type="number" id="modal-quantity" min="1" max="99" style="max-width:55px" title="Number of batteries">
+            <input type="number" id="modal-quantity" min="1" max="99" style="max-width:55px" title="Number of batteries" data-i18n-title="tip.quantity">
             <span style="color:var(--bs-text-muted)">×</span>
             <select id="modal-type" style="flex:1"></select>
           </div>
@@ -767,7 +768,7 @@
         <div id="zwave-modal-name" style="font-size:1.05rem;font-weight:500;color:var(--bs-text)"></div>
         <div class="entity-id" id="zwave-modal-entity" style="margin-top:.2rem"></div>
       </div>
-      <button class="modal-close" onclick="closeZwaveModal()" title="Close">&times;</button>
+      <button class="modal-close" onclick="closeZwaveModal()" title="Close" data-i18n-title="tip.close">&times;</button>
     </div>
     <div class="modal-body">
       <div class="field-row">
@@ -818,6 +819,11 @@
 <script>
 const BASE = "{{BASE}}";
 function esc(s) { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
+
+// toISOString() is UTC, which is already tomorrow during the evening in the Americas
+function localDate(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 
 // ── i18n ──────────────────────────────────────────────────────────────
 let _locale = {};
@@ -1100,7 +1106,8 @@ function sortKey(d, col) {
 }
 
 function levelCell(d) {
-  const lowTag = d.binary_low ? ` <span style="color:var(--bs-crit);font-size:.8rem">${t('device.level.low')}</span>` : '';
+  const why = d.binary_low_sensor ? t('notify.low.sensor', {sensor: d.binary_low_sensor}) : '';
+  const lowTag = d.binary_low ? ` <span title="${esc(why).replaceAll('"', '&quot;')}" style="color:var(--bs-crit);font-size:.8rem">${t('device.level.low')}</span>` : '';
   if (d.state === "unavailable" || d.state === "unknown") {
     return `<span class="pct muted">${t('device.level.na')}</span>
             <span class="bar-wrap"><span class="bar" style="width:0%;background:var(--bs-text-dim)"></span></span>${lowTag}`;
@@ -1167,7 +1174,8 @@ function renderTable() {
   const v = _colVisible;
   const types = _settings.battery_types || [];
 
-  const thrOptions = val => [5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95].map(n =>
+  const _thrSteps = [5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95];
+  const thrOptions = val => (_thrSteps.includes(val) || !(val > 0) ? _thrSteps : [..._thrSteps, val].sort((a, b) => a - b)).map(n =>
     `<option value="${n}"${val===n?' selected':''}>${n}%</option>`
   ).join('') + `<option value="-1"${val===-1?' selected':''}>${t('device.threshold.ignore')}</option>`;
 
@@ -1194,7 +1202,7 @@ function renderTable() {
     const isMuted = d.muted_until && new Date(d.muted_until) > new Date();
     return `<tr class="device-row" data-eid="${d.entity_id}"${dim}>
       <td data-col="name">${esc(d.name)}${isMuted ? ` <span title="${t('device.muted_title')}" style="color:var(--bs-text-dim);font-size:.8rem">&#x1F515; <span style="color:var(--bs-text-dim)">(${muteRemaining(d.muted_until)})</span></span>` : ''}</td>
-      ${v.level  ? `<td data-col="level" title="View history" onclick="event.stopPropagation();openModal('${d.entity_id}','history')">${levelCell(d)}</td>` : ''}
+      ${v.level  ? `<td data-col="level" title="${t('tip.history')}" onclick="event.stopPropagation();openModal('${d.entity_id}','history')">${levelCell(d)}</td>` : ''}
       ${v.btype  ? `<td data-col="btype" onclick="event.stopPropagation()" style="white-space:nowrap">${(d.battery_quantity||1)>1?`<span style="color:var(--bs-text-muted);font-size:.82rem;margin-right:.3rem">${d.battery_quantity}×</span>`:''}<select class="inline-select" data-eid="${d.entity_id}" data-field="battery_type">${typeOptions(d.battery_type||'')}</select></td>` : ''}
       ${v.alert  ? `<td data-col="alert" onclick="event.stopPropagation()"><select class="inline-select" data-eid="${d.entity_id}">${thrCell}</select></td>` : ''}
       ${v.notify ? `<td data-col="notify" onclick="event.stopPropagation()">
@@ -1425,6 +1433,8 @@ function openModal(eid, tab = 'details') {
   document.getElementById("modal-entity").textContent  = eid;
   const hwParts = [d.manufacturer, d.model].filter(Boolean);
   document.getElementById("modal-hw-info").textContent = hwParts.join(" | ");
+  document.getElementById("modal-low-sensor").textContent =
+    d.binary_low_sensor ? t('notify.low.sensor', {sensor: d.binary_low_sensor}) : '';
   document.getElementById("modal-notes").value         = d.notes || '';
   document.getElementById("modal-replaced").value      = d.last_replaced || '';
 
@@ -1543,8 +1553,8 @@ function toggleCustomRange() {
     document.getElementById('history-custom-btn').classList.add('active');
     const today = new Date();
     const ago90 = new Date(today - 90 * 86400000);
-    document.getElementById('history-end').value   = today.toISOString().split('T')[0];
-    document.getElementById('history-start').value = ago90.toISOString().split('T')[0];
+    document.getElementById('history-end').value   = localDate(today);
+    document.getElementById('history-start').value = localDate(ago90);
   }
 }
 
@@ -1764,7 +1774,7 @@ document.getElementById("modal").addEventListener("click", e => {
 });
 
 function markReplacedToday() {
-  document.getElementById("modal-replaced").value = new Date().toISOString().split('T')[0];
+  document.getElementById("modal-replaced").value = localDate();
 }
 
 async function saveDevice() {
@@ -1861,8 +1871,8 @@ async function scanNow() {
   const status = document.getElementById("scan-status");
   status.textContent = t('status.scanning');
   try {
-    await fetch(BASE + "/api/scan", { method: "POST" });
-    await new Promise(r => setTimeout(r, 1500));
+    const scan = await fetch(BASE + "/api/scan", { method: "POST" });
+    if (!scan.ok) throw new Error();
     const r = await fetch(BASE + "/api/batteries");
     _devices = await r.json();
     renderTable();
@@ -1888,10 +1898,10 @@ async function sendReportNow() {
 // ── Settings ──────────────────────────────────────────────────────────
 function renderTypeList() {
   document.getElementById("type-list").innerHTML =
-    (_settings.battery_types || []).map((t, i) =>
+    (_settings.battery_types || []).map((type, i) =>
       `<li class="type-item">
-        <span>${t}</span>
-        <button class="type-delete" onclick="deleteType(${i})" title="Remove">&times;</button>
+        <span>${esc(type)}</span>
+        <button class="type-delete" onclick="deleteType(${i})" title="${t('tip.remove')}">&times;</button>
       </li>`
     ).join('');
 }
@@ -1917,7 +1927,7 @@ document.getElementById("type-input").addEventListener("keydown", e => {
 async function saveSettings() {
   const wasZwave  = _settings.zwave_monitor_enabled;
   const wasZigbee = _settings.zigbee_monitor_enabled;
-  _settings.default_threshold      = parseInt(document.getElementById("setting-threshold").value, 10);
+  _settings.default_threshold      = Math.min(99, Math.max(1, parseInt(document.getElementById("setting-threshold").value, 10) || 20));
   _settings.notify_persistent      = document.getElementById("setting-notify-persistent").checked;
   _settings.notify_new_device      = document.getElementById("setting-notify-new-device").checked;
   _settings.notify_unavailable                = document.getElementById("setting-notify-unavailable").checked;

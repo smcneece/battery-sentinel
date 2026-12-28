@@ -2,6 +2,24 @@
 
 For full release notes and details on each version, see the [GitHub Releases page](https://github.com/smcneece/battery-sentinel/releases).
 
+## 2026.12.5
+- New: when a device is low because its Low/OK sensor says so rather than its percentage, the device panel, alerts, and daily report now name that sensor, such as "Replace battery soon"; suggested by mattiaskagstrom (@mattiaskagstrom) in #50
+- Fixed: one failed scan could stop all monitoring until the add-on was restarted; it now tries again at the next interval
+- Fixed: a scan while Home Assistant was unreachable emptied the device list, dismissed the low battery notification, and could send a false "all batteries are OK" daily report in place of the real one; the scan is now skipped, and a new one runs as soon as Home Assistant is back
+- Fixed: devices missing while Home Assistant was still starting lost their notes, battery type, and other settings; nothing is removed during the startup grace period anymore
+- Fixed: a power cut or crash while saving could wipe all settings and device data; saving is now safe against this, and a damaged data file is kept as a copy instead of being overwritten
+- Fixed: a low device that briefly went unavailable could send its low battery alert again
+- Fixed: running Scan Now during a scheduled scan could send the same alert twice
+- Fixed: Send Report Now said "Report sent" even when the email failed
+- Fixed: Z-Wave JS stopping after a network disruption alert was reported as the network recovering
+- Fixed: alert thresholds that are not a multiple of 5 (such as 12%) showed as 5% in the device list
+- Fixed: "Replaced / Recharged Today" could save tomorrow's date in the evening, depending on time zone
+- Fixed: clearing the default alert threshold left new devices without one, so they never alerted
+- Fixed: a restored hidden device did not appear in the list until the page was reloaded, and Scan Now could show old levels on large installs
+- Fixed: device names containing < or > were cut off in alert emails
+- Email sent through an SMTP entity now includes a readable plain text version of the daily report
+- Tooltips are now translated
+
 ## 2026.12.4
 - Fixed: the daily report setting "All batteries (full status)" was not kept; saving any setting switched the report back to low batteries only
 - Fixed: the Ignore option for Low/OK devices could not be set from the device panel, and saving an ignored device there turned its alerts back on

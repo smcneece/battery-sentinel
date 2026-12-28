@@ -367,7 +367,7 @@ Battery Sentinel Plus discovers any entity in Home Assistant with `device_class:
 
 Devices that report battery as a binary state (low/ok) rather than a percentage are displayed with a Low/OK indicator instead of a percentage bar, and sort to the top of the list when low.
 
-Some devices report both a percentage and a Low/OK sensor. These appear as a single row showing the percentage, so you won't see the Low/OK sensor listed separately. If the Low/OK sensor reports low, the device is treated as low whatever its percentage says: the row turns red with a **Low** label, and alerts and reports include it. Set the device's alert threshold to **Ignore** to turn off low battery alerts for it.
+Some devices report both a percentage and a Low/OK sensor. These appear as a single row showing the percentage, so you won't see the Low/OK sensor listed separately. If the Low/OK sensor reports low, the device is treated as low whatever its percentage says: the row turns red with a **Low** label, and alerts and reports include it. The device panel, alerts, and reports name the sensor that reported it, such as "Replace battery soon". If that sensor is wrong, hide it in Home Assistant (turn off **Visible** in the entity's settings) and Battery Sentinel Plus will go by the percentage only.
 
 ---
 

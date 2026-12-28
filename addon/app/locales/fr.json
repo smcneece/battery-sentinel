@@ -315,6 +315,7 @@
   "notify.low.alert_title": "Batterie faible",
   "notify.low.message": "{name} : batterie faible ({level}).",
   "notify.low.message_sensor": "{name} signale une batterie faible (niveau : {level}).",
+  "notify.low.sensor": "Batterie faible signalée par : {sensor}",
   "notify.low.threshold": "Seuil : {threshold}%",
   "notify.low.mute_hint": "Pour couper les notifications de cet appareil, ouvrez-le dans Battery Sentinel Plus.",
   "notify.new_devices.one": "{count} nouvel appareil sur batterie découvert",
@@ -344,5 +345,12 @@
   "email.col.type": "Type",
 
   "date.format": "{day} {month} %Y à %H:%M",
-  "date.months": "janvier,février,mars,avril,mai,juin,juillet,août,septembre,octobre,novembre,décembre"
+  "date.months": "janvier,février,mars,avril,mai,juin,juillet,août,septembre,octobre,novembre,décembre",
+
+  "tip.history": "Voir l'historique",
+  "tip.rename": "Cliquez pour renommer dans Home Assistant",
+  "tip.quantity": "Nombre de piles",
+  "tip.clear": "Effacer",
+  "tip.close": "Fermer",
+  "tip.remove": "Supprimer"
 }

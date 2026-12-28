@@ -36,7 +36,10 @@ def numeric_level(device: dict) -> float:
 
 def level_str(device: dict) -> str:
     """Translated battery level for notifications and reports."""
-    return f"{level_text(device)} ({tr('device.level.low')})" if device.get("binary_low") else level_text(device)
+    if not device.get("binary_low"):
+        return level_text(device)
+    sensor = device.get("binary_low_sensor")
+    return f"{level_text(device)} ({tr('device.level.low')}{': ' + sensor if sensor else ''})"
 
 
 def level_text(device: dict) -> str:

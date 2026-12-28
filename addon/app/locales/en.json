@@ -315,6 +315,7 @@
   "notify.low.alert_title": "Low battery",
   "notify.low.message": "{name} battery is low ({level}).",
   "notify.low.message_sensor": "{name} is reporting a low battery (level: {level}).",
+  "notify.low.sensor": "Low battery reported by: {sensor}",
   "notify.low.threshold": "Threshold: {threshold}%",
   "notify.low.mute_hint": "To mute this device, open it in Battery Sentinel Plus.",
   "notify.new_devices.one": "{count} new battery device discovered",
@@ -344,5 +345,12 @@
   "email.col.type": "Type",
 
   "date.format": "{month} %d, %Y at %I:%M %p",
-  "date.months": "January,February,March,April,May,June,July,August,September,October,November,December"
+  "date.months": "January,February,March,April,May,June,July,August,September,October,November,December",
+
+  "tip.history": "View history",
+  "tip.rename": "Click to rename in Home Assistant",
+  "tip.quantity": "Number of batteries",
+  "tip.clear": "Clear",
+  "tip.close": "Close",
+  "tip.remove": "Remove"
 }

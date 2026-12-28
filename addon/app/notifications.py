@@ -182,7 +182,8 @@ async def fire_recovery_notification(devices: list, settings: dict, panel: str =
 
 # ── Daily report ───────────────────────────────────────────────────────
 
-async def send_daily_report(devices: list, settings: dict, force: bool = False):
+async def send_daily_report(devices: list, settings: dict, force: bool = False) -> bool:
+    """Returns True if the report was sent."""
     include_all = settings.get("daily_report_include_all", False)
     now = datetime.datetime.now()
 
@@ -200,11 +201,11 @@ async def send_daily_report(devices: list, settings: dict, force: bool = False):
             _LOGGER.info("Daily report: all batteries OK, sending all-clear")
         else:
             _LOGGER.info("Daily report: nothing to report, skipping send")
-            return
+            return False
 
     service = settings.get("notify_email_service", "").strip()
     if not service:
-        return
+        return False
 
     addr = settings.get("notify_email_to", "")
     targets = [a.strip() for a in addr.split(",") if a.strip()] if addr else []
@@ -212,11 +213,13 @@ async def send_daily_report(devices: list, settings: dict, force: bool = False):
     if cc:
         targets.extend(a.strip() for a in cc.split(",") if a.strip())
     if not targets and not service.startswith("notify."):
-        return
+        return False
 
     html = build_report_html(low, ok, settings, now, include_all)
-    await _fire_notify_service(service, f"Battery Sentinel Plus: {tr('email.report.heading')}", html, targets, html=html, platform=settings.get("notify_email_service_platform", ""))
-    _LOGGER.info("Daily report sent (%d device(s))", len(all_devices))
+    sent = await _fire_notify_service(service, f"Battery Sentinel Plus: {tr('email.report.heading')}", html, targets, html=html, platform=settings.get("notify_email_service_platform", ""))
+    if sent:
+        _LOGGER.info("Daily report sent (%d device(s))", len(all_devices))
+    return sent
 
 
 # ── Script trigger ────────────────────────────────────────────────────
@@ -414,31 +417,35 @@ async def _dismiss_persistent(notification_id: str):
         _LOGGER.exception("Failed to dismiss persistent notification %s", notification_id)
 
 
-async def _fire_notify_service(service: str, title: str, message: str, targets: list, html: str = None, platform: str = ""):
+def _plain_text(message: str) -> str:
+    """Strip HTML tags if message is an HTML document (e.g. daily report); otherwise return as-is."""
+    if not message.strip().startswith("<!DOCTYPE"):
+        return message
+    plain = re.sub(r'</(?:tr|div|p|li|h[1-6]|span)\s*>', '\n', message, flags=re.IGNORECASE)
+    plain = re.sub(r'</(?:th|td)\s*>', '  ', plain, flags=re.IGNORECASE)
+    plain = re.sub(r'<br\s*/?>', '\n', plain, flags=re.IGNORECASE)
+    plain = re.sub(r'<[^>]+>', ' ', plain)
+    plain = _html.unescape(plain)
+    plain = re.sub(r'[ \t]+', ' ', plain)
+    plain = re.sub(r' \n', '\n', plain)
+    plain = re.sub(r'\n ', '\n', plain)
+    plain = re.sub(r'\n{3,}', '\n\n', plain)
+    return plain.strip()
+
+
+async def _fire_notify_service(service: str, title: str, message: str, targets: list, html: str = None, platform: str = "") -> bool:
+    """Send one notification. Returns True if HA accepted it."""
     if service.startswith("notify."):
         # Entity-based notify: recipients are baked into the integration config; targets are ignored.
         if platform == "smtp":
             # smtp.send_message accepts an html field -- full HTML email is supported.
-            payload = {"entity_id": service, "title": title, "message": message}
+            payload = {"entity_id": service, "title": title, "message": _plain_text(message)}
             if html:
                 payload["html"] = html
             url = f"{HA_API_URL}/services/smtp/send_message"
         else:
             # notify.send_message: plain text only (no data field in schema).
-            # Strip HTML tags if message is HTML (e.g. daily report); otherwise use as-is.
-            if message.strip().startswith("<"):
-                plain = re.sub(r'</(?:tr|div|p|li|h[1-6]|span)\s*>', '\n', message, flags=re.IGNORECASE)
-                plain = re.sub(r'</(?:th|td)\s*>', '  ', plain, flags=re.IGNORECASE)
-                plain = re.sub(r'<br\s*/?>', '\n', plain, flags=re.IGNORECASE)
-                plain = re.sub(r'<[^>]+>', ' ', plain)
-                plain = _html.unescape(plain)
-                plain = re.sub(r'[ \t]+', ' ', plain)
-                plain = re.sub(r' \n', '\n', plain)
-                plain = re.sub(r'\n ', '\n', plain)
-                plain = re.sub(r'\n{3,}', '\n\n', plain)
-                plain = plain.strip()
-            else:
-                plain = message
+            plain = _plain_text(message)
             payload = {"entity_id": service, "message": plain, "title": title}
             url = f"{HA_API_URL}/services/notify/send_message"
     elif service.startswith("mobile_app_"):
@@ -447,7 +454,7 @@ async def _fire_notify_service(service: str, title: str, message: str, targets: 
     else:
         html_message = "<br>".join(message.split("\n"))
         payload = {"title": title, "message": html_message}
-        payload["data"] = {"html": html} if html else {"html": f"<html><body>{html_message}</body></html>"}
+        payload["data"] = {"html": html} if html else {"html": f"<html><body>{_html.escape(message).replace(chr(10), '<br>')}</body></html>"}
         if targets:
             payload["target"] = targets
         url = f"{HA_API_URL}/services/notify/{service}"
@@ -457,12 +464,14 @@ async def _fire_notify_service(service: str, title: str, message: str, targets: 
                 url,
                 headers={**_headers(), "Content-Type": "application/json"},
                 json=payload,
-                timeout=aiohttp.ClientTimeout(total=10),
+                timeout=aiohttp.ClientTimeout(total=30),
             ) as resp:
                 if resp.status not in (200, 201):
                     body = await resp.text()
                     _LOGGER.error("Notify '%s' returned %d: %s | payload: %s", service, resp.status, body, payload)
-                else:
-                    _LOGGER.info("Notify service '%s' fired: %s", service, title)
+                    return False
+                _LOGGER.info("Notify service '%s' fired: %s", service, title)
+                return True
     except Exception:
         _LOGGER.exception("Failed to fire notify service '%s'", service)
+        return False

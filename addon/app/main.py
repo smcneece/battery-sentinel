@@ -26,7 +26,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 logging.getLogger("aiohttp.access").setLevel(logging.WARNING)
 _LOGGER = logging.getLogger(__name__)
 
-VERSION = "2026.12.4"
+VERSION = "2026.12.5"
 
 _cache: list = []
 _startup_logged = False
@@ -35,6 +35,7 @@ _zigbee_first_run = True
 _ha_tz: datetime.timezone = None
 _grace_until: datetime.datetime | None = None
 _ha_language = ""
+_refresh_lock = asyncio.Lock()
 
 
 def _apply_language(settings: dict):
@@ -63,6 +64,12 @@ def _local_now() -> datetime.datetime:
 
 
 async def do_refresh():
+    """Scan all battery devices. Scans never overlap, or both would send the same alert."""
+    async with _refresh_lock:
+        await _refresh()
+
+
+async def _refresh():
     global _cache, _startup_logged, _first_run, _ha_tz, _ha_language
     _LOGGER.info("Refreshing battery entities from HA")
     if not storage.get_settings().get("language"):
@@ -77,6 +84,10 @@ async def do_refresh():
             except Exception:
                 _LOGGER.warning("Unknown timezone '%s', falling back to system time", tz_name)
     live = await ha_api.get_battery_entities()
+    if live is None:
+        # Carrying on with no devices would clear the list and could send a false all-clear report
+        _LOGGER.warning("Home Assistant is not reachable, skipping this scan")
+        return
     hidden_eids, battery_notes_eids = await ha_api.get_entity_registry_sets()
     if hidden_eids:
         before = len(live)
@@ -120,8 +131,13 @@ async def do_refresh():
         if numeric:
             skip_eids.update(e["entity_id"] for e in binary)
             now_binary = [e for e in binary if "now" in e["name"].lower()]
-            if any(e["state"] == "on" for e in now_binary or binary):
-                min(numeric, key=numeric_level)["binary_low"] = True
+            low_sensors = [e for e in now_binary or binary if e["state"] == "on"]
+            if low_sensors:
+                shown = min(numeric, key=numeric_level)
+                shown["binary_low"] = True
+                # Sensor names usually start with the device name, which the user already sees
+                shown["binary_low_sensor"] = ", ".join(
+                    e["name"].removeprefix(shown["name"]).strip() or e["name"] for e in low_sensors)
         elif len(binary) > 1:
             if any("now" in e["name"].lower() for e in binary):
                 skip_eids.update(e["entity_id"] for e in binary if "soon" in e["name"].lower())
@@ -129,7 +145,7 @@ async def do_refresh():
         live = [e for e in live if e["entity_id"] not in skip_eids]
         _LOGGER.info("Skipped %d redundant battery sensor(s)", len(skip_eids))
 
-    new_eids, _cache = storage.merge_entities(live)
+    new_eids, _cache = storage.merge_entities(live, prune=not _in_grace())
     settings = storage.get_settings()
 
     # Log configuration summary once at startup so it's easy to verify settings from the log
@@ -195,6 +211,8 @@ async def do_refresh():
             _LOGGER.info("Alert: %s is low (%s), sending notifications", device["name"], percent_str(device))
             if device.get("binary_low"):
                 message = tr("notify.low.message_sensor", name=device["name"], level=level_text(device))
+                if device.get("binary_low_sensor"):
+                    message += " " + tr("notify.low.sensor", sensor=device["binary_low_sensor"])
             elif device["entity_id"].startswith("binary_sensor."):
                 message = tr("notify.low.message", name=device["name"], level=level_str(device))
             else:
@@ -209,7 +227,7 @@ async def do_refresh():
             storage.set_alert_sent(device["entity_id"], True)
             cooldown_dt = datetime.datetime.now() + datetime.timedelta(hours=24)
             storage.set_alert_cooldown_until(device["entity_id"], cooldown_dt.isoformat())
-        elif not is_low and device.get("alert_sent"):
+        elif not is_low and device.get("alert_sent") and device["state"] not in ("unavailable", "unknown"):
             _LOGGER.info("Alert reset: %s recovered (%s)", device["name"], percent_str(device))
             storage.set_alert_sent(device["entity_id"], False)
         elif is_low and is_muted:
@@ -343,7 +361,10 @@ async def do_refresh():
 
 async def refresh_loop():
     while True:
-        await do_refresh()
+        try:
+            await do_refresh()
+        except Exception:
+            _LOGGER.exception("Scan failed, will try again at the next interval")
         settings = storage.get_settings()
         interval_min = max(1, int(settings.get("check_interval", 10)))
         _LOGGER.info("Next check in %d minute(s)", interval_min)
@@ -355,8 +376,11 @@ async def zigbee_loop():
     while True:
         settings = storage.get_settings()
         if settings.get("zigbee_monitor_enabled"):
-            await zigbee_monitor.check_nodes(settings, _zigbee_first_run, in_grace=_in_grace())
-            _zigbee_first_run = False
+            try:
+                await zigbee_monitor.check_nodes(settings, _zigbee_first_run, in_grace=_in_grace())
+                _zigbee_first_run = False
+            except Exception:
+                _LOGGER.exception("Zigbee check failed, will try again at the next interval")
         interval_min = max(1, int(settings.get("zigbee_scan_interval", 30)))
         await asyncio.sleep(interval_min * 60)
 
@@ -370,6 +394,7 @@ async def ha_watchdog_loop():
         up = await ha_api.ha_is_running()
         if up and not was_up:
             _start_grace("Home Assistant restarted")
+            asyncio.ensure_future(do_refresh())
         elif not up and was_up:
             _LOGGER.info("Home Assistant is not reachable or still starting")
         was_up = up
@@ -382,7 +407,10 @@ async def zwave_ping_loop():
         await asyncio.sleep(interval_min * 60)
         settings = storage.get_settings()
         if settings.get("zwave_ping_enabled") and settings.get("zwave_monitor_enabled"):
-            await zwave_monitor.ping_nodes()
+            try:
+                await zwave_monitor.ping_nodes()
+            except Exception:
+                _LOGGER.exception("Z-Wave ping failed, will try again at the next interval")
 
 
 async def handle_index(request):
@@ -443,7 +471,7 @@ async def handle_api_settings_post(request):
 
 async def handle_api_scan(request):
     _LOGGER.info("Manual scan requested")
-    asyncio.ensure_future(do_refresh())
+    await do_refresh()
     return web.Response(text='{"status":"ok"}', content_type="application/json")
 
 
@@ -452,7 +480,8 @@ async def handle_api_report_now(request):
     if not settings.get("notify_email_service"):
         return web.Response(status=400, text="No email service configured")
     _LOGGER.info("Manual daily report requested")
-    asyncio.ensure_future(notifications.send_daily_report(_cache, settings, force=True))
+    if not await notifications.send_daily_report(_cache, settings, force=True):
+        return web.Response(status=502, text="Report could not be sent")
     return web.Response(text='{"status":"ok"}', content_type="application/json")
 
 
@@ -522,7 +551,7 @@ async def handle_api_device_restore(request):
     entity_id = request.match_info["entity_id"]
     try:
         storage.restore_device(entity_id)
-        asyncio.ensure_future(do_refresh())
+        await do_refresh()
         return web.Response(text='{"status":"ok"}', content_type="application/json")
     except Exception:
         _LOGGER.exception("Failed to restore device %s", entity_id)

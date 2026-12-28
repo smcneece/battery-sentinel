@@ -63,14 +63,24 @@ def _load() -> dict:
         data.setdefault("_state", {})
         return data
     except Exception:
-        _LOGGER.exception("Failed to load data file, starting fresh")
+        backup = DATA_FILE + ".corrupt"
+        _LOGGER.exception("Failed to load data file, starting fresh; the old file is kept as %s", backup)
+        try:
+            os.replace(DATA_FILE, backup)
+        except OSError:
+            _LOGGER.exception("Could not keep a copy of the damaged data file")
         return {"devices": {}, "settings": {}, "_state": {}}
 
 
 def _save(data: dict):
     try:
-        with open(DATA_FILE, "w") as f:
+        # Write to a temp file first so a crash or power cut can't leave a half-written file
+        tmp = DATA_FILE + ".tmp"
+        with open(tmp, "w") as f:
             json.dump(data, f, indent=2)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, DATA_FILE)
     except Exception:
         _LOGGER.exception("Failed to save data file")
 
@@ -105,15 +115,16 @@ def save_settings(updates: dict) -> dict:
     return current
 
 
-def merge_entities(live_entities: list) -> tuple[list, list]:
+def merge_entities(live_entities: list, prune: bool = True) -> tuple[list, list]:
     """Merge live HA entities into stored device records.
 
     New entities get default metadata. Existing records keep all user-set fields
     and only gain any new keys added since they were first seen (via setdefault).
+    prune=False keeps records of missing devices, for when HA may still be starting.
     Returns (new_entity_ids, sorted_device_list) -- hidden devices are excluded from the list."""
     data = _load()
     devices = data.setdefault("devices", {})
-    default_threshold = {**DEFAULT_SETTINGS, **data.get("settings", {})}.get("default_threshold", 15)
+    default_threshold = {**DEFAULT_SETTINGS, **data.get("settings", {})}.get("default_threshold") or DEFAULT_SETTINGS["default_threshold"]
 
     new_eids = []
     for entity in live_entities:
@@ -146,7 +157,8 @@ def merge_entities(live_entities: list) -> tuple[list, list]:
         else:
             devices[eid]["name"] = entity["name"]
             devices[eid].setdefault("battery_quantity", 1)
-            devices[eid].setdefault("alert_threshold", default_threshold)
+            if devices[eid].get("alert_threshold") is None:
+                devices[eid]["alert_threshold"] = default_threshold
             devices[eid].setdefault("alert_sent", False)
             devices[eid].setdefault("alert_cooldown_until", None)
             devices[eid].setdefault("unavailable_sent", False)
@@ -162,7 +174,7 @@ def merge_entities(live_entities: list) -> tuple[list, list]:
             devices[eid].setdefault("script_last_run", None)
             devices[eid].setdefault("muted_until", None)
 
-    if live_entities:
+    if live_entities and prune:
         live_eids = {e["entity_id"] for e in live_entities}
         for k in [k for k in devices if k not in live_eids]:
             del devices[k]
@@ -179,6 +191,7 @@ def merge_entities(live_entities: list) -> tuple[list, list]:
             **devices[eid],
             "state":        entity["state"],
             "binary_low":   entity.get("binary_low", False),
+            "binary_low_sensor": entity.get("binary_low_sensor", ""),
             "area":         entity.get("area", ""),
             "device_id":    entity.get("device_id", ""),
             "manufacturer": entity.get("manufacturer", ""),
